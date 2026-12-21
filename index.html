@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Рефлекс</title>
+<meta name="claude:search" content="Пять коротких тестов для геймера: реакция, аим по мишеням, память на последовательность, скорость клика и цвет против слова. Результаты складываются в карточку игрока с диаграммой и общим рангом, рекорды сохраняются. Красная аркада. Human benchmark, aim trainer, reaction test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff5a3c,#3b0d07);--ink:light-dark(#1c0704,#ffe6dc);--pad:light-dark(#fff4ea,#1c0704);--padink:light-dark(#1c0704,#ffe6dc);--hit:light-dark(#d62a10,#ff6a4a);--mint:#7df0c8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:18px 16px 40px}
+h1,h2,.big{font-family:"Dela Gothic One","Golos Text",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 16px "Golos Text",system-ui,sans-serif;border:0;border-radius:6px;min-height:44px;padding:9px 16px;cursor:pointer;background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font-size:clamp(32px,6vw,52px)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:6px 24px;margin-bottom:14px}header p{margin:0}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#tabs button{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pad{position:relative;height:clamp(340px,54vh,520px);background:var(--pad);color:var(--padink);border-radius:14px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+#pad.go{background:var(--mint);color:#1c0704}
+.mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:20px}
+.mid p{margin:0;max-width:44ch}.big{font-size:clamp(34px,8vw,72px)}
+.aim{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(circle,var(--pad) 0 14%,var(--hit) 15% 38%,var(--pad) 39% 56%,var(--hit) 57% 70%,transparent 71%)}
+.hud{position:absolute;left:16px;top:12px;font-weight:600;pointer-events:none}
+#grid{display:grid;grid-template-columns:repeat(3,clamp(76px,13vh,112px));gap:10px}
+#grid button{aspect-ratio:1;padding:0;background:color-mix(in srgb,var(--padink) 16%,var(--pad))}
+#grid .lit{background:var(--hit)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sw button{color:#fff;min-width:112px}
+</style>
+<header><h1>Рефлекс</h1><p>Пять тестов. Одна карточка игрока.</p></header>
+<div id="tabs" role="group" aria-label="Тесты"></div>
+<div id="pad"></div>
+<section>
+<style>
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 40px;align-items:center;margin-top:34px}
+@media(max-width:700px){section{grid-template-columns:minmax(0,1fr)}}
+#radar{width:100%;max-width:420px;margin:auto;display:block}
+section h2{font-size:30px;margin-bottom:6px}
+#rows{margin:14px 0}#rows div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.2em;gap:12px;align-items:center;min-height:40px}
+#rows i{height:16px;background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:3px;overflow:hidden}#rows i b{display:block;height:100%;background:var(--ink)}
+#rows span:last-child{text-align:right;font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:10px}small{font-size:14px;display:block;margin-top:14px}
+</style>
+<svg id="radar" viewBox="0 0 400 330" role="img" aria-label="Диаграмма навыков"></svg>
+<div><h2 id="rank"></h2><p id="rt" style="margin:0"></p><div id="rows"></div>
+<div class="act"><button id="copy">Скопировать результат</button><button id="reset">Сбросить рекорды</button></div>
+<small>Шкала от 0 до 100 условная, это игра, а не научный тест. На реакцию влияют монитор и мышь. Рекорды хранятся в этом браузере.</small></div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),pad=$('pad'),R=Math.random,cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+// id, имя, единица, меньше лучше, перевод в баллы, описание
+const T=[['react','Реакция','мс',1,v=>cl((480-v)/3.2),'Поле станет мятным: жми сразу. Пять попыток, считаем среднее.'],
+['aim','Аим','мс',1,v=>cl((1150-v)/7.5),'25 мишеней. Считаем среднее время на одну, промах добавляет время.'],
+['mem','Память','шагов',0,v=>cl(v*7),'Повтори порядок, в котором загорались плитки. Каждый раз он длиннее.'],
+['cps','Клик','кл/с',0,v=>cl(v*8),'Кликай по полю пять секунд так быстро, как можешь.'],
+['color','Цвет','верно',0,v=>cl(v*3.4),'Выбирай цвет букв, а не то, что написано. Двадцать секунд.']];
+let best={},cur='react',job=0,onpad=null,timers=[];
+try{const b=JSON.parse(localStorage.refleks||'{}');for(const t of T)if(Number.isFinite(b[t[0]]))best[t[0]]=b[t[0]]}catch{}
+const after=(f,ms)=>timers.push(setTimeout(f,ms)),every=(f,ms)=>timers.push(setInterval(f,ms));
+const wipe=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];onpad=null;pad.className='';job++};
+const say=(big,p='',btn='')=>{pad.innerHTML=`<div class="mid"><div class="big">${big}</div>${p?`<p>${p}</p>`:''}${btn?`<button id="start">${btn}</button>`:''}</div>`;if(btn)$('start').onclick=e=>{e.stopPropagation();run()}};
+const def=()=>T.find(t=>t[0]==cur);
+function open(k){cur=k;wipe();tabs();const t=def();say(t[1],t[5],'Начать')}
+function tabs(){$('tabs').innerHTML=T.map(t=>`<button data-k="${t[0]}" aria-pressed="${t[0]==cur}">${t[1]}</button>`).join('')}
+$('tabs').onclick=e=>{const k=e.target.dataset.k;if(k)open(k)};
+function done(v){const t=def();wipe();const o=best[cur],nw=o==null||(t[3]?v<o:v>o);if(nw){best[cur]=v;try{localStorage.refleks=JSON.stringify(best)}catch{}}card();
+ const i=T.indexOf(t),nx=T[(i+1)%5];say(v+' '+t[2],(nw&&v?'Новый рекорд!':'Рекорд: '+o+' '+t[2])+' Это '+t[4](v)+' из 100.','');
+ const m=pad.firstChild,d=document.createElement('div');d.className='sw';for(const[n,f]of[['Ещё раз',run],['Дальше: '+nx[1].toLowerCase(),()=>open(nx[0])]]){const b=document.createElement('button');b.textContent=n;b.style.color='var(--bg)';b.disabled=true;setTimeout(()=>b.disabled=false,500);b.onclick=e=>{e.stopPropagation();f()};d.append(b)}m.append(d)}
+pad.addEventListener('pointerdown',e=>onpad&&onpad(e));
+addEventListener('keydown',e=>{if(e.code=='Space'&&onpad&&!e.repeat&&cur=='react'){e.preventDefault();onpad(e)}});
+const G={
+react(){const r=[];const round=()=>{pad.className='';say('Жди…',`Попытка ${r.length+1} из 5`);let t0=0;
+  after(()=>{pad.className='go';say('Жми!');requestAnimationFrame(()=>t0=performance.now())},1200+R()*2600);
+  onpad=()=>{if(!t0){timers.forEach(clearTimeout);timers=[];onpad=null;pad.className='';say('Рано!','Эта попытка не в счёт');after(round,1100);return}
+   r.push(performance.now()-t0);onpad=null;pad.className='';say(Math.round(r.at(-1))+' мс');after(()=>r.length<5?round():done(Math.round(r.reduce((a,b)=>a+b)/5)),800)}};round()},
+aim(){let n=0,miss=0,t0=0;pad.innerHTML='<div class="hud"></div>';const a=document.createElement('div');a.className='aim';pad.append(a);const hud=pad.firstChild;
+  const put=()=>{a.style.left=44+R()*(pad.clientWidth-88)+'px';a.style.top=60+R()*(pad.clientHeight-104)+'px';hud.textContent=n?`${n} из 25, промахов: ${miss}`:'Попади в первую мишень, и время пойдёт'};put();
+  onpad=e=>{const b=a.getBoundingClientRect();if(Math.hypot(e.clientX-b.left-32,e.clientY-b.top-32)<=24){if(!n)t0=performance.now();if(++n>25)return done(Math.round((performance.now()-t0+miss*300)/25))}else if(n)miss++;put()}},
+mem(){const s=[];let p=0,lock=true;pad.innerHTML='<div class="hud"></div><div class="mid"><div id="grid"></div></div>';const hud=pad.firstChild,gr=$('grid');gr.innerHTML=Array.from({length:9},(_,i)=>`<button aria-label="Плитка ${i+1}" data-i="${i}"></button>`).join('');
+  const lit=(i,ms)=>{const b=gr.children[i];b.classList.add('lit');after(()=>b.classList.remove('lit'),ms)};
+  const next=()=>{lock=true;p=0;let n;do n=R()*9|0;while(n==s.at(-1));s.push(n);hud.textContent='Смотри. Длина: '+s.length;s.forEach((k,i)=>after(()=>lit(k,330),500+i*500));after(()=>{lock=false;hud.textContent='Повторяй. Длина: '+s.length},500+s.length*500)};
+  gr.onclick=e=>{const i=e.target.dataset.i;if(lock||i==null)return;if(+i!=s[p])return done(s.length-1);lit(+i,160);if(++p==s.length){lock=true;after(next,500)}};next()},
+cps(){let n=0,t0=0;say('Кликай!','Время пойдёт с первого клика');onpad=()=>{if(!t0){t0=performance.now();after(()=>done(+(n/5).toFixed(1)),5000)}n++;say(n)}},
+color(){const C=[['Красный','#d3222a'],['Синий','#2456d6'],['Зелёный','#14813c'],['Фиолетовый','#8b2fc0']];let ok=0,bad=0,left=20,a;
+  pad.innerHTML='<div class="hud"></div><div class="mid" style="background:#fff4ea;color:#1c0704"><div class="big"></div><div class="sw"></div></div>';const hud=pad.firstChild,wd=pad.querySelector('.big'),sw=pad.querySelector('.sw');hud.style.cssText='z-index:1;color:#1c0704';
+  const nx=()=>{const o=a;do a=R()*4|0;while(a===o);let w=R()*4|0;if(w==a&&R()<.7)w=(w+1)%4;wd.textContent=C[w][0];wd.style.color=C[a][1];hud.textContent=`Верно: ${ok}, ошибок: ${bad}, осталось ${left} с`};
+  sw.innerHTML=C.map((c,i)=>`<button data-i="${i}" style="background:#1c0704">${c[0]}</button>`).join('');sw.onclick=e=>{const i=e.target.dataset.i;if(i==null)return;+i==a?ok++:bad++;nx()};
+  every(()=>{left--;if(left<=0)done(Math.max(0,ok-bad));else hud.textContent=hud.textContent.replace(/\d+ с$/,left+' с')},1000);nx()}};
+function run(){wipe();const j=job;setTimeout(()=>{if(j==job)G[cur]()},120)}
+const RK=[[0,'Новобранец'],[25,'Любитель'],[45,'Боец'],[60,'Снайпер'],[75,'Киберспортсмен'],[90,'Нечеловек']];
+let total=0,name='';
+function card(){const sc=T.map(t=>best[t[0]]==null?null:t[4](best[t[0]])),n=sc.filter(s=>s!=null).length;total=n?Math.round(sc.reduce((a,b)=>a+(b||0),0)/n):0;name=RK.filter(r=>r[0]<=total).at(-1)[1];
+ $('rank').textContent=n?name+', '+total+' из 100':'Карточка игрока';$('rt').textContent=n==5?'Все пять тестов пройдены.':n?`Пройдено тестов: ${n} из 5.`:'Пройди первый тест, и она начнёт заполняться.';
+ $('rows').innerHTML=T.map((t,i)=>`<div><span>${t[1]}</span><i><b style="width:${sc[i]||0}%"></b></i><span>${sc[i]==null?'нет':best[t[0]]+' '+t[2]}</span></div>`).join('');
+ const pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI*.4;return[200+Math.cos(a)*r,172+Math.sin(a)*r]},poly=f=>T.map((_,i)=>pt(i,f(i)).map(v=>v.toFixed(1)).join()).join(' ');
+ $('radar').innerHTML=[125,84,42].map((r,i)=>`<polygon points="${poly(()=>r)}" fill="${i?'none':'var(--pad)'}" stroke="var(--padink)" stroke-opacity=".35" stroke-width="1.5"/>`).join('')+`<polygon points="${poly(i=>6+(sc[i]||0)*1.19)}" fill="var(--hit)" stroke="var(--padink)" stroke-width="3" stroke-linejoin="round"/>`+T.map((t,i)=>{const[x,y]=pt(i,142);return`<text x="${x}" y="${y+5}" text-anchor="${Math.abs(x-200)<5?'middle':x<200?(i==4?'end':'middle'):(i==1?'start':'middle')}" font-size="16" font-weight="600" fill="var(--ink)">${t[1]}</text>`}).join('')}
+$('copy').onclick=async()=>{const s='Рефлекс: '+name+', '+total+' из 100\n'+T.map(t=>t[1]+': '+(best[t[0]]==null?'нет':best[t[0]]+' '+t[2])).join('\n');try{await navigator.clipboard.writeText(s);$('copy').textContent='Скопировано'}catch{$('copy').textContent='Не получилось'}setTimeout(()=>$('copy').textContent='Скопировать результат',1500)};
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('reset').textContent='Сбросить рекорды'},3000);$('reset').textContent='Точно сбросить?';return}clearTimeout(sure);sure=0;best={};try{localStorage.removeItem('refleks')}catch{}$('reset').textContent='Сбросить рекорды';card()};
+card();open('react');
+}
+</script>
+</body>
+</html>
