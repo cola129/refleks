@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Жизнь кота</title>
+<meta name="description" content="Симулятор жизни кота: принимай кошачьи решения от котёнка до пенсионера и собери все концовки.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&display=swap">
+<style>
+:root{--wall:#8fd0c0;--floor:#d98e5f;--ink:#22252e;--paper:#fff;--red:#d8432f;--coat:#e8903a;--coat2:#c96f20;--chest:#fff3e0;--sky:#cfeeff}
+body[data-ch="1"]{--wall:#f3c94b;--floor:#a8623f;--sky:#9fdcff}
+body[data-ch="2"]{--wall:#86b6e8;--floor:#c98657;--sky:#ffe0a8}
+body[data-ch="3"]{--wall:#b9a3dc;--floor:#94604a;--sky:#51558f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:18px/1.4 "Balsamiq Sans","Comic Sans MS",system-ui,sans-serif;min-height:100vh;transition:background .8s}
+main{max-width:760px;margin:auto;padding:16px 16px 40px}
+h1,h2{line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(44px,11vw,84px)}h2{font-size:clamp(24px,4.6vw,30px)}
+p{margin:0}
+button,input{font:700 18px "Balsamiq Sans","Comic Sans MS",system-ui,sans-serif;color:var(--ink);border:3px solid var(--ink);border-radius:14px;min-height:50px;padding:9px 18px;background:var(--paper)}
+button{cursor:pointer}button:active{transform:translateY(2px)}
+button.fill{background:var(--ink);color:#fff}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#scene{display:block;width:100%;border:3px solid var(--ink);border-radius:18px;background:var(--wall)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stats div{font-size:16px}.stats span{display:block;white-space:nowrap}
+.stats i{display:block;height:16px;border:3px solid var(--ink);border-radius:9px;background:var(--paper);overflow:hidden}
+.stats i b{display:block;height:100%;background:var(--ink);transition:width .5s}
+.stats .low b,.stats .high b{background:var(--red)}
+.stats .touch span{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:4px}
+.top{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-weight:700}
+#card{margin-top:14px;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:20px;min-height:210px;display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two button{min-height:64px}
+@media(max-width:480px){.stats{gap:7px}.stats div{font-size:14px}.two{gap:8px}.two button{padding:8px 10px;font-size:17px}}
+.coats{display:flex;gap:10px}.coats button{width:52px;height:52px;border-radius:50%;padding:0}.coats [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:3px}
+.start{display:grid;gap:18px;margin-top:18px}
+#ends{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;list-style:none;margin:12px 0 0;padding:0}
+#ends li{border:3px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}#ends .no{background:none;border-style:dashed}
+.cat{transform-box:view-box;transform-origin:300px 318px;transition:transform .6s}
+.tail{transform-box:view-box;transform-origin:352px 296px;animation:tail 2.6s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-7deg)}to{transform:rotate(12deg)}}
+.lids{transform-box:fill-box;transform-origin:50% 0;animation:blink 5s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.jump{animation:jump .45s}@keyframes jump{40%{translate:0 -22px}}
+.shake{animation:shake .4s}@keyframes shake{25%{translate:-7px 0}75%{translate:7px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lids{display:none}}
+</style>
+</head>
+<body data-ch="0"><main id="app"></main>
+<script>
+const ST=['Сытость','Любовь','Силы','Авторитет'],CH=['Котёнок','Подросток','Взрослый кот','Пенсионер'],PER=6;
+const COATS={r:['Рыжий','#e8903a','#c96f20','#fff3e0'],g:['Серый','#8d97a5','#66707f','#e9edf2'],b:['Чёрный','#3d3d4a','#27272f','#565664'],w:['Белый','#f6f3ee','#d3cbc0','#ffffff']};
+// событие: [текст, [кнопка, итог, [сытость, любовь, силы, авторитет], метка], [вторая кнопка ...]]
+const EV=[[
+["Тебя принесли в новый дом. Все смотрят и умиляются.",["Залезть под диван","Ты сидел там до ночи. Хозяин лёг рядом на пол и шептал «кс-кс».",[-10,8,6,4]],["Выйти в центр комнаты","Ты прошёлся как хозяин. Собственно, им ты и стал.",[0,8,-6,14]]],
+["В углу стоит лоток. Рядом стоит горшок с фикусом.",["Лоток","Тебя хвалят так, будто ты получил диплом.",[0,14,-3,-5]],["Фикус","Фикус этого не простит. Зато земля мягкая.",[0,-14,4,12]]],
+["По полу ползёт солнечный зайчик.",["Охотиться","Ты ловил его сорок минут. Он ушёл сам, значит, испугался.",[-8,6,-14,7]],["Лечь в него","Тёплый. Сам пришёл, сам греет.",[-4,3,15,0]]],
+["В миске новый корм. Пахнет подозрительно.",["Съесть","Подозрения подтвердились: вкусно.",[17,4,4,-6]],["Закопать лапой","Кафель не копается, но мысль до хозяина дошла. Открыли паштет.",[7,-8,-4,14]]],
+["Хозяин спит. Из-под одеяла торчит палец ноги.",["Напасть","Добыча закричала и включила свет.",[-3,-13,-7,12]],["Лечь на палец","Утром хозяин боялся пошевелиться и опоздал на работу.",[-4,14,12,3]]],
+["Пылесос зарычал.",["Бежать","Ты побил рекорд квартиры, стартовав с места.",[-7,4,-10,-12]],["Ударить его лапой","Пылесос выключили. Ты уверен, что дело в ударе.",[-4,3,-8,16]]],
+["Тебя снимают на телефон.",["Кувыркнуться","Видео ушло всем родственникам.",[-4,13,-9,-5],"star"],["Отвернуться","На фото вышла только спина. Величественная.",[0,-7,3,10]]],
+["На балконе сидит голубь и смотрит на тебя.",["Стрекотать на него","Голубь ничего не понял, но улетел задумчивым.",[-4,6,-8,6]],["Кинуться на стекло","Стекло победило. Голубь рассказал всем.",[-4,7,-11,-9]]],
+["На диване появилась новая накидка.",["Проверить когтями","Качество так себе. Теперь это видно всем.",[0,-13,-4,13],"sofa"],["Просто поспать","Накидка покрылась шерстью и стала твоей официально.",[-5,7,14,3]]],
+["В кладовке кто-то шуршит.",["Устроить засаду","Мышь ушла, но адрес ты запомнил.",[-7,5,-9,11],"mouse"],["Позвать хозяина","Он пришёл с тапком и испугался первым.",[0,9,0,-7]]]
+],[
+["Три часа ночи. Внутри проснулся тыгыдык.",["Бежать по коридору","Соседи снизу решили, что завели лошадь.",[-9,-13,-13,10]],["Сдержаться","Тыгыдык остался внутри. Копится.",[-3,9,13,-4]]],
+["На столе у самого края стоит кружка.",["Столкнуть","Ты смотрел хозяину в глаза всё время, пока она летела.",[0,-13,-3,16]],["Понюхать и уйти","Хозяин выдохнул. Кружка тоже.",[0,10,2,-7]]],
+["Дверь в подъезд открыта.",["Выйти","Ты дошёл до второго этажа и узнал, что мир огромный.",[-11,-7,-9,12],"street"],["Сесть на пороге","Ты полчаса решал, пока дверь не закрыли.",[0,8,3,-4]]],
+["На кухне размораживается курица.",["Стащить","Курица была тяжелее тебя. Тебя это не остановило.",[20,-14,-7,8]],["Орать рядом","Тебе дали кусочек, чтобы ты замолчал. Метод записан.",[11,-4,-5,7]]],
+["Пора к ветеринару. Достали переноску.",["Растопырить лапы","В переноску не влез ни ты, ни хозяин. Поехали через час.",[-4,-9,-13,11]],["Зайти самому","Врач сказал «какой воспитанный». Дома дали вкусное.",[10,12,-4,-10]]],
+["Хозяин пришёл с чужой собачьей шерстью на штанах.",["Обидеться","Ты сидел к нему спиной до ужина. Ужин был двойной.",[10,-9,3,10]],["Тщательно обтереться","Теперь он снова пахнет правильно.",[0,13,-4,4]]],
+["Соседский пёс хочет дружить.",["Обнюхаться","Он оказался простым, но честным парнем.",[-3,7,-6,-5],"dog"],["Зашипеть","Пёс извинился. Он весит сорок килограммов.",[-3,-4,-6,14]]],
+["Привезли коробку с новой кофеваркой.",["Занять коробку","Кофеварку поставили куда-то. Главное, что коробка твоя.",[-4,8,12,7]],["Занять кофеварку","Тёплая. Кофе теперь с шерстью.",[-3,-10,10,8]]],
+["Хозяин завёл тебе страницу в интернете.",["Позировать","Две тысячи лайков за первый вечер.",[4,9,-10,5],"star"],["Моргать на каждом кадре","Страница стала смешной. Это тоже успех.",[0,7,0,-7],"star"]],
+["Купили когтеточку за большие деньги.",["Точить диван рядом с ней","Когтеточка прекрасно смотрится в интерьере.",[0,-13,-5,12],"sofa"],["Точить когтеточку","Хозяин показывал гостям чек и тебя.",[-3,13,-7,-7]]],
+["Из-под плиты торчит мышиный хвост.",["Ловить","Поймал, погонял, принёс на подушку. Подушка была не твоя.",[-5,5,-11,12],"mouse"],["Договориться","Мышь пообещала шуршать потише.",[0,-4,7,-6]]]
+],[
+["Хозяин работает из дома. Клавиатура тёплая.",["Лечь на клавиатуру","Ты отправил начальнику «ььььььь». Он согласился.",[0,-8,11,13]],["Лечь рядом","Ты попал в кадр на созвоне. Созвон стал лучше.",[-4,12,9,0],"star"]],
+["Миску наполнили, но видно дно.",["Кричать о голоде","Корм сдвинули от краёв к центру. Кризис миновал.",[11,-6,-7,9]],["Доесть молча","Сильный поступок. Никто не заметил.",[10,5,3,-9]]],
+["Гости. Одна из них не любит котов.",["Сесть ей на колени","Через час она спросила, где таких берут.",[0,11,3,9]],["Наблюдать со шкафа","Гости говорили тише обычного.",[-4,-4,5,11]]],
+["Купили робот-пылесос.",["Ездить на нём","Ты обошёл владения не вставая.",[-3,10,8,9],"star"],["Объявить войну","Робот застрял под кроватью. Ты туда его и загнал.",[-7,-4,-13,12]]],
+["Окно открыто, за ним двор и чужие коты.",["Спуститься по дереву","Во дворе тебе уступили лучшее место на теплотрассе.",[-13,-9,-10,14],"street"],["Орать с подоконника","Коты снизу ответили. Концерт длился до часу.",[-4,-11,-7,8]]],
+["Пёс соседей остался у вас на выходные.",["Спать у него на спине","Тёплый, большой, дышит. Лучшая мебель года.",[-3,10,13,-6],"dog"],["Съесть его корм","На вкус как разочарование. Но дело принципа.",[14,-8,-3,11]]],
+["Хозяин грустит на диване.",["Прийти и мурчать","Ты включил мотор на полную. Помогло.",[-5,16,-6,-3]],["Принести игрушечную мышь","Самая ценная вещь в доме. Он понял.",[-4,14,-4,3],"mouse"]],
+["Нарядили ёлку.",["Штурмовать вершину","Звезда упала первой, потом ты, потом ёлка.",[-6,-14,-12,14]],["Уронить один шарик","Один. Для порядка.",[0,-5,-4,8]]],
+["Привезли новый диван.",["Поставить подпись когтями","Теперь ансамбль завершён.",[0,-15,-5,14],"sofa"],["Оценить на мягкость","Восемь из десяти. Два балла сняты за запах магазина.",[-6,8,16,2]]],
+["Тебя посадили на диету.",["Вскрыть пакет ночью","Утром ты лежал рядом с пакетом и ни о чём не жалел.",[21,-10,-5,8]],["Терпеть","Ты стал стройнее. И злее.",[-17,9,4,5]]],
+["На даче ночью кто-то грызёт мешок с крупой.",["Выйти на охоту","К утру у порога лежал ровный ряд доказательств.",[7,9,-14,11],"mouse"],["Спать на печке","Крупы стало меньше, зато ты выспался.",[-3,-6,17,-5]]]
+],[
+["Любимый подоконник стал как будто выше.",["Запрыгнуть с разбега","Получилось со второго раза. Первый никто не видел.",[-6,3,-14,11]],["Ждать, пока поднимут","Тебе поставили лесенку. Личную.",[0,12,8,-6]]],
+["В доме появился котёнок.",["Воспитывать","Он ходит за тобой и копирует походку.",[-5,10,-11,10]],["Уйти на шкаф","Котёнок сидит внизу и смотрит на тебя как на луну.",[-4,-5,8,9]]],
+["Батареи включили.",["Лечь на батарею","Ты принял её форму и не вставал до весны.",[-8,3,18,0]],["Лечь на хозяина","Он терпел до полуночи и не вставал даже за водой.",[-6,14,12,4]]],
+["Хозяин варит рыбу.",["Требовать долю","Стаж даёт право на долю. Долю выдали.",[16,-3,-3,8]],["Ждать с достоинством","Тебе принесли лучший кусок без костей.",[11,9,2,3]]],
+["Молодой кот во дворе зовёт выяснять отношения.",["Выйти к нему","Ты просто сел и посмотрел. Он вспомнил про дела.",[-7,-6,-11,14],"street"],["Закрыть глаза","Орал он долго. Ты выспался под это.",[0,3,12,-9]]],
+["Пришли снимать передачу про домашних животных.",["Дать интервью","Ты зевнул в камеру. Это и поставили в заставку.",[4,8,-9,8],"star"],["Прогнать со своего кресла","Ведущий стоял весь выпуск.",[0,-6,-4,14]]],
+["Старый пёс соседей пришёл просто полежать рядом.",["Подвинуться","Вы молчали три часа. Отличный разговор.",[-3,9,11,-3],"dog"],["Занять коврик целиком","Он лёг на пол. Ты сделал вид, что не заметил вздоха.",[0,-7,8,9]]],
+["Диван хотят выбросить.",["Лечь на него и не вставать","Грузчики ушли ни с чем. Диван остался.",[-6,4,9,13],"sofa"],["Отпустить","Привезли новый. Он совсем не пахнет вашей жизнью. Пока что.",[0,8,-3,-8]]],
+["Мышь пришла сама. Тоже немолодая.",["Погнаться для вида","Вы оба запыхались и разошлись довольные.",[-5,4,-13,6],"mouse"],["Поделиться крошкой","У вас одинаково болят лапы. Есть о чём помолчать.",[-7,5,6,-6]]],
+["Хозяин листает старые фотографии.",["Сесть на альбом","Он засмеялся и сфотографировал и это.",[0,10,4,7]],["Положить голову на руку","Он долго не переворачивал страницу.",[-3,16,4,-5]]]
+]];
+const END={
+f0:["Кот соседки снизу","Миска пустовала, и ты принял решение. У соседки котлеты в шесть вечера, каждый день."],
+f1:["Кот-шар","Ты больше не проходишь в дверь боком. И прямо тоже. Впереди диета и большой весёлый скандал."],
+l0:["Кот бабушки","Терпение кончилось, и тебя отвезли к бабушке. Там пирожки, перина и никаких правил. Кто ещё проиграл?"],
+l1:["Затисканный","Тебя любят так сильно, что гладят в четыре руки посменно. Ты спишь в носке, чтобы не нашли."],
+e0:["Великий сон","Ты лёг на минутку и проспал три недели. Вокруг тебя ходят на цыпочках и вытирают пыль."],
+e1:["Вечный тыгыдык","Энергии стало слишком много. Ты бежишь. Учёные подключили тебя к лампочке."],
+p0:["Подчинённый пылесоса","Робот-пылесос понял, что тебя никто не боится. Теперь у него есть миска, а у тебя график."],
+p1:["Диктатор","Хозяин переехал спать на кухню и просит разрешения войти в комнату. Ты думаешь."],
+street:["Легенда двора","Тебя знают на трёх улицах. Дом у тебя есть, но теплотрасса помнит каждое твоё слово."],
+star:["Звезда интернета","У тебя миллион подписчиков и ни одной мысли о них. На кружках твоё лицо."],
+dog:["Почётный пёс","Лучший друг оказался собакой. Ты никому не рассказываешь, что это счастье."],
+mouse:["Гроза мышей","Мыши рассказывают о тебе детям. Некоторые из них с уважением."],
+sofa:["Мастер обивки","Ни один диван не ушёл без автографа. Критики называют этот период зрелым."],
+f:["Гурман","Ты прожил вкусно. По звуку пакета ты различаешь марку, вес и срок годности."],
+l:["Любимец семьи","Твоё место на кровати, а хозяева спят по краям. Все согласны, что так и надо."],
+e:["Вечный котёнок","Паспорт говорит одно, а шторы помнят другое. Ты всё ещё гоняешь фантики по ночам."],
+p:["Император квартиры","Двери открываются от взгляда. Кресло твоё, подоконник твой, понедельники тоже."],
+zen:["Дзен-кот","Всего в меру: еды, ласки, сна и власти. Ты смотришь на стену и видишь больше, чем там есть."]};
+const app=document.getElementById('app'),$=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+let mem={};try{mem=JSON.parse(localStorage.getItem('cat-life'))||{}}catch(e){}
+mem=Object.assign({ends:[],name:'',coat:'r'},mem);const save=()=>{try{localStorage.setItem('cat-life',JSON.stringify(mem))}catch(e){}};
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function scene(ch,st,mood){
+  const c=COATS[mem.coat],s=[.62,.82,1,.98][ch],w=.86+Math.min(100,st[0])/100*.36,sad=mood=='sad',hap=mood=='happy',sl=mood=='sleep';
+  const eye=mem.coat=='b'?'#ffd84a':'#9fd64a',line='#22252e',nose=mem.coat=='b'?'#e58a8a':'#d8635a';
+  const eyes=sl||hap?`<path d="M262 ${sl?186:190}q13 ${sl?12:-15} 26 0M312 ${sl?186:190}q13 ${sl?12:-15} 26 0" fill="none" stroke="${mem.coat=='b'?eye:line}" stroke-width="5" stroke-linecap="round"/>`
+   :`<g><ellipse cx="275" cy="186" rx="14" ry="15" fill="${eye}" stroke="${line}" stroke-width="3"/><ellipse cx="325" cy="186" rx="14" ry="15" fill="${eye}" stroke="${line}" stroke-width="3"/><ellipse cx="275" cy="187" rx="${sad?9:5}" ry="11" fill="${line}"/><ellipse cx="325" cy="187" rx="${sad?9:5}" ry="11" fill="${line}"/><g class="lids"><rect x="259" y="169" width="32" height="34" rx="12" fill="${c[1]}"/><rect x="309" y="169" width="32" height="34" rx="12" fill="${c[1]}"/></g></g>`;
+  const stripe=mem.coat=='r'||mem.coat=='g'?`<path d="M300 128v22M284 131l4 17M316 131l-4 17M232 190l18 4M233 206l17-1M368 190l-18 4M367 206l-17-1" stroke="${c[2]}" stroke-width="7" stroke-linecap="round" fill="none"/>`:'';
+  const old=ch==3?'<path d="M262 170l22-5M338 170l-22-5" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':'';
+  const prop=[`<circle cx="452" cy="306" r="20" fill="#d8432f" stroke="${line}" stroke-width="4"/><path d="M436 296q16 12 31 2M440 318q8-20 26-24M470 314q20 14 46 6" fill="none" stroke="${line}" stroke-width="3"/>`,
+   `<path d="M420 262h112v62H420z" fill="#c99a62" stroke="${line}" stroke-width="4"/><path d="M420 262l-22-20M532 262l22-20M470 262v18h14v-18" fill="none" stroke="${line}" stroke-width="4"/>`,
+   `<path d="M420 324q0-26 60-26t60 26z" fill="#3d4456" stroke="${line}" stroke-width="4"/><circle cx="480" cy="308" r="5" fill="#7df08a"/>`,
+   `<path d="M418 326v-26h44v-24h44v-24h44v74z" fill="#e6c089" stroke="${line}" stroke-width="4"/>`][ch];
+  return `<svg id="scene" viewBox="0 0 600 350" role="img" aria-label="${esc(CH[ch])} в комнате"><rect y="270" width="600" height="80" fill="var(--floor)"/><path d="M0 270h600" stroke="${line}" stroke-width="4"/>
+  <rect x="44" y="40" width="150" height="150" rx="6" fill="var(--sky)" stroke="${line}" stroke-width="5"/>${ch==3?'<circle cx="152" cy="78" r="17" fill="#fff6c9"/><path d="M70 74h.1M100 100h.1M82 130h.1M126 132h.1" stroke="#fff" stroke-width="6" stroke-linecap="round"/>':`<circle cx="150" cy="80" r="20" fill="${ch==2?'#ff8a3c':'#ffd84a'}"/><path d="M44 176q34-34 72-8t78-10v30H44z" fill="#6fae5c"/>`}<path d="M119 40v150M44 112h150M34 194h170" stroke="${line}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60 326l8-30h72l8 30z" fill="#d8432f" stroke="${line}" stroke-width="4"/><ellipse cx="104" cy="296" rx="36" ry="8" fill="${st[0]>25?'#7a4a2a':'#fff'}" stroke="${line}" stroke-width="4"/>${prop}
+  <ellipse cx="300" cy="324" rx="${95*s*w}" ry="10" fill="#22252e" opacity=".25"/>
+  <g class="${mood=='sad'?'shake':mood=='happy'?'jump':''}"><g class="cat" style="transform:scale(${s})"><path class="tail" d="M352 300q70 6 62-54-4-26-22-22" fill="none" stroke="${line}" stroke-width="30" stroke-linecap="round"/><path class="tail" d="M352 300q70 6 62-54-4-26-22-22" fill="none" stroke="${c[1]}" stroke-width="22" stroke-linecap="round"/>
+  <g style="transform:translateX(300px) scaleX(${w}) translateX(-300px)"><path d="M300 198c-52 0-80 62-80 100 0 22 20 26 80 26s80-4 80-26c0-38-28-100-80-100z" fill="${c[1]}" stroke="${line}" stroke-width="4"/><path d="M300 222c-28 0-42 40-42 66 0 20 14 26 42 26s42-6 42-26c0-26-14-66-42-66z" fill="${c[3]}"/></g>
+  <ellipse cx="274" cy="316" rx="25" ry="13" fill="${c[3]}" stroke="${line}" stroke-width="4"/><ellipse cx="326" cy="316" rx="25" ry="13" fill="${c[3]}" stroke="${line}" stroke-width="4"/>
+  <path d="M238 160l-4-60 46 30zM362 160l4-60-46 30z" fill="${c[1]}" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M245 142l-2-26 20 15zM355 142l2-26-20 15z" fill="${nose}"/>
+  <ellipse cx="300" cy="186" rx="74" ry="62" fill="${c[1]}" stroke="${line}" stroke-width="4"/>${stripe}<ellipse cx="300" cy="219" rx="33" ry="22" fill="${c[3]}"/>${eyes}${old}
+  <path d="M292 206h16l-8 9z" fill="${nose}" stroke="${mem.coat=='b'?nose:line}" stroke-width="2" stroke-linejoin="round"/><path d="M300 215v5m-13 ${sad?9:0}q${sad?'13 -11 26 0':'6 9 13 0 7 9 13 0'}" fill="none" stroke="${mem.coat=='b'?'#fff':line}" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M254 212l-42-7M254 220l-42 5M346 212l42-7M346 220l42 5" stroke="${line}" stroke-width="2.5" stroke-linecap="round"/></g></g></svg>`;
+}
+let G=null;
+function home(){
+  G=null;document.body.dataset.ch=0;
+  app.innerHTML=`<h1>Жизнь кота</h1><div class="start"><p>Проживи жизнь от котёнка до пенсионера. Следи за четырьмя шкалами: беда случится, если любая опустеет или переполнится.</p><div id="pre">${scene(0,[50,50,50,50],'')}</div>
+  <div class="row"><label for="nm">Как тебя зовут?</label><input id="nm" maxlength="16" placeholder="Барсик" value="${esc(mem.name)}" style="flex:1 1 180px"></div>
+  <div class="row"><span>Окрас</span><div class="coats">${Object.keys(COATS).map(k=>`<button data-c="${k}" aria-label="${COATS[k][0]}" title="${COATS[k][0]}" aria-pressed="${k==mem.coat}" style="background:${COATS[k][1]}"></button>`).join('')}</div></div>
+  <button class="fill" id="go">Начать жизнь</button></div>${gallery()}`;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{mem.coat=b.dataset.c;save();app.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('pre').innerHTML=scene(0,[50,50,50,50],'happy')});
+  $('nm').oninput=()=>{mem.name=$('nm').value.trim();save()};$('nm').onkeydown=e=>{if(e.key=='Enter')begin()};$('go').onclick=begin;
+}
+function gallery(){const k=Object.keys(END);return `<h2 style="margin-top:34px">Концовки: ${k.filter(x=>mem.ends.includes(x)).length} из ${k.length}</h2><ul id="ends">${k.map(x=>mem.ends.includes(x)?`<li>${END[x][0]}</li>`:'<li class="no">Не открыта</li>').join('')}</ul>`}
+const nm=()=>esc(mem.name||'Барсик');
+function newGame(){return{st:[50,50,50,50],fl:{},t:0,deck:EV.flatMap(c=>mix(c).slice(0,PER))}}
+function begin(){G=newGame();show();scrollTo(0,0)}
+const chap=()=>Math.min(3,G.t/PER|0);
+function frame(ch,mood,card){
+  document.body.dataset.ch=ch;
+  app.innerHTML=`<div class="top"><span>${nm()}, ${CH[ch].toLowerCase()}</span><span>${Math.min(G.t+1,24)} из 24</span></div><div class="stats">${ST.map((n,i)=>`<div class="${G.st[i]<=20?'low':G.st[i]>=80?'high':''}"><span>${n}</span><i role="img" aria-label="${G.st[i]} из 100"><b style="width:${G.st[i]}%"></b></i></div>`).join('')}</div>${scene(ch,G.st,mood)}<div id="card">${card}</div>`;
+}
+function show(){
+  const ch=chap(),e=G.deck[G.t];G.wait=false;
+  frame(ch,G.st[2]<=20?'sleep':'',`<h2>${e[0]}</h2><div class="two"><button id="a">${e[1][0]}</button><button id="b">${e[2][0]}</button></div>`);
+  [['a',1],['b',2]].forEach(([id,k])=>{const b=$(id),d=[...app.querySelectorAll('.stats>div')],on=()=>e[k][2].forEach((v,i)=>d[i].classList.toggle('touch',Math.abs(v)>=8)),off=()=>d.forEach(x=>x.classList.remove('touch'));
+    b.onmouseenter=b.onfocus=on;b.onmouseleave=b.onblur=off;b.onclick=()=>choose(k)});
+}
+// BIAS выравнивает шкалы: без него авторитет и любовь всегда растут, а силы падают
+const BIAS=[-.5,-1.6,1,-5];
+function apply(g,o){o[2].forEach((v,i)=>{const s=g.st[i]+v*1.2+BIAS[i]+(50-g.st[i])*.07;g.st[i]=Math.round(Math.max(0,Math.min(100,s)))});if(o[3])g.fl[o[3]]=(g.fl[o[3]]||0)+1;g.t++}
+function ending(g){
+  const L=['f','l','e','p'];
+  for(let i=0;i<4;i++){if(g.st[i]<=0)return L[i]+0;if(g.st[i]>=100)return L[i]+1}
+  if(g.t<24)return null;
+  const f=Object.entries(g.fl).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1])[0];if(f)return f[0];
+  if(g.st.every(v=>v>=32&&v<=68))return'zen';
+  return L[g.st.indexOf(Math.max(...g.st))];
+}
+function choose(k){
+  if(!G||G.wait)return;G.wait=true;
+  const ch=chap(),o=G.deck[G.t][k];apply(G,o);const sum=o[2][1]+o[2][3]/2,end=ending(G),next=!end&&G.t%PER==0;
+  const t=G.t;G.t--;frame(ch,sum>0?'happy':'sad',`<h2 role="status">${o[1]}</h2><div class="row"><button class="fill" id="n">${end?'Чем всё кончилось':next?'Стать старше':'Дальше'}</button></div>`);G.t=t;
+  $('n').onclick=()=>end?finish(end):show();$('n').focus({preventScroll:true});
+}
+function finish(k){
+  const neu=!mem.ends.includes(k),ch=Math.min(3,(G.t-1)/PER|0);if(neu){mem.ends.push(k);save()}
+  document.body.dataset.ch=ch;
+  app.innerHTML=`<p>${G.t<24?`${nm()} дожил до главы «${CH[ch]}»`:`${nm()} прожил всю жизнь`}${neu?'. Новая концовка!':''}</p><h1 style="font-size:clamp(38px,8vw,64px);margin:6px 0 14px">${END[k][0]}</h1>${scene(ch,G.st,k=='e0'?'sleep':'happy')}<div id="card" style="min-height:0"><p style="font-size:21px">${END[k][1]}</p><div class="row"><button class="fill" id="again">Прожить ещё одну</button><button id="hm">Сменить кота</button></div></div>${gallery()}`;
+  G=null;$('again').onclick=begin;$('hm').onclick=home;scrollTo(0,0);
+}
+addEventListener('keydown',e=>{if(!G||G.wait)return;if(e.key=='ArrowLeft'||e.key=='1')choose(1);if(e.key=='ArrowRight'||e.key=='2')choose(2)});
+home();
+</script>
+</body></html>
