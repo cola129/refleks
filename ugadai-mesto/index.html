@@ -63,8 +63,9 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 .chip{background:#241512e6;border-radius:8px;padding:8px 14px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
 #time.low{background:var(--bad);color:#2a0d05}
 #quit{margin-left:auto}
-#side{position:absolute;right:16px;bottom:16px;width:min(330px,42vw);transition:width .18s;background:#241512f2;border-radius:12px;padding:8px}
-#side:hover,#side.big{width:min(max(100vh - 270px,240px),60vw,720px)}
+#side{position:absolute;right:16px;bottom:16px;width:min(var(--w,300px),44vw,max(100vh - 270px,220px));background:#241512f2;border-radius:12px;padding:8px}
+#side.big{width:min(max(var(--w,300px),400px),44vw,max(100vh - 270px,220px))}
+#side.choose{width:min(260px,60vw)}
 #radar{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px;background:#170d0b;cursor:crosshair;touch-action:none;user-select:none}
 #pan{position:absolute;inset:0;transform-origin:0 0}
 #pan img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:brightness(1.35)}
@@ -72,7 +73,9 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 .pin{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0009;pointer-events:none}
 .tools{display:flex;gap:6px;margin-bottom:8px}.tools button{flex:1;padding:6px}
 .tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#pick{width:100%;min-height:44px;font:600 16px "Golos Text",sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 10px;margin-bottom:8px}
+#pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#pick button{padding:6px;font-size:15px}
+@media(max-height:420px){#pick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#back{flex:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#less,#more{flex:0 0 44px;font-size:20px;padding:0;margin-left:auto}#more{margin-left:0}
 #act{width:100%;margin-top:8px}
 #res{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:8px 4px 0}
 #res .num{font-size:34px;color:var(--go)}#res p{margin:0;text-align:right;font-size:15px}
@@ -80,12 +83,12 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 #play{display:flex;flex-direction:column;overflow:auto}
 #shot{position:static;order:2;height:auto;aspect-ratio:16/9;flex:none}
 #hud{position:static;order:1;padding:8px;flex-wrap:nowrap}.chip{padding:6px 10px;font-size:14px}
-#side,#side:hover,#side.big{position:static;order:3;width:min(100%,calc(100dvh - 56vw - 150px));min-width:min(100%,300px);margin:auto;border-radius:0}}
+#less,#more{display:none}#side,#side.big,#side.choose{position:static;order:3;width:min(100%,calc(100dvh - 56vw - 250px));min-width:min(100%,260px);margin:auto;border-radius:0}#side.choose{width:100%}}
 </style>
 <section id="play" hidden>
 <canvas id="shot" width="1152" height="648" role="img" aria-label="Кадр с карты CS2. Угадай, где он снят"></canvas>
 <div id="hud"><span class="chip" id="rnd"></span><span class="chip" id="mapn"></span><span class="chip num" id="pts"></span><span class="chip num" id="time"></span><button id="quit" data-t="quit">Выйти</button></div>
-<div id="side"><select id="pick" aria-label="Карта"></select><div class="tools" id="floors"></div>
+<div id="side"><div id="pick" role="group" aria-label="Карта"></div><div class="tools" id="top"><button id="back"></button><button id="less">−</button><button id="more">+</button></div><div class="tools" id="floors"></div>
 <div id="radar"><div id="pan"><img id="rimg" alt="Радар карты" draggable="false"><svg viewBox="0 0 1 1" preserveAspectRatio="none"><line id="ln" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg></div><i class="pin" id="mine" style="background:var(--me)"></i><i class="pin" id="true" style="background:var(--hit)"></i></div>
 <div id="res" aria-live="polite"><span class="num" id="rp"></span><p id="rt"></p></div>
 <button class="go" id="act"></button></div>
@@ -112,18 +115,18 @@ ru:{title:'Угадай место CS2',intro:'Смотришь на кадр и
  none:'Снять все',all:'Выбрать все',play:'Играть',noMap:'Выбери хотя бы одну карту',avg:'в среднем',spots:n=>`${n} ${plural(n,'место','места','мест')}`,
  which:'Какая карта?',pick:'Выбери карту',next:'Дальше',sum:'Итоги',answer:'Ответить',pin:'Поставь точку на радаре',first:'Сначала выбери карту',fail:'Кадр не загрузился, проверь интернет',fl:['Верх','Низ'],
  time:'Время вышло',wrong:m=>`Не та карта, это ${m}`,exact:'Точно в цель',off:d=>`Мимо на ${d} м`,floor:', не тот этаж',is:p=>`. Это ${p}`,
- rank:['Ты тут живёшь','Карту знаешь отлично','Неплохо, но есть слепые зоны','Пора побегать по картам'],of:(m,p)=>`из ${m} (${p}%). `,newb:'Первый результат с такими настройками.',rec:o=>`Новый рекорд! Прошлый: ${o}.`,best:o=>`Рекорд: ${o}.`,lvl:n=>` Сложность: ${n}.`,mine:'своя',share:(n,a,b)=>`Угадай место CS2, сложность «${n}»: ${a} из ${b}`,shot:'Кадр с карты CS2. Угадай, где он снят',radar:'Радар карты',map:'Карта'},
+ rank:['Ты тут живёшь','Карту знаешь отлично','Неплохо, но есть слепые зоны','Пора побегать по картам'],of:(m,p)=>`из ${m} (${p}%). `,newb:'Первый результат с такими настройками.',rec:o=>`Новый рекорд! Прошлый: ${o}.`,best:o=>`Рекорд: ${o}.`,lvl:n=>` Сложность: ${n}.`,mine:'своя',share:(n,a,b)=>`Угадай место CS2, сложность «${n}»: ${a} из ${b}`,shot:'Кадр с карты CS2. Угадай, где он снят',radar:'Радар карты',small:'Уменьшить радар',large:'Увеличить радар',map:'Карта'},
 en:{title:'Guess the CS2 spot',intro:'Look at the shot and pin the place on the radar where it was taken. The closer you are, the more points you get, up to 5,000 a round.',maps:'Maps',diff:'Difficulty',own:'Set your own difficulty',quit:'Quit',again:'Play again',tomenu:'Choose maps',copy:'Copy result',copied:'Copied',nocopy:'Could not copy',
  foot:'A fan game, not affiliated with Valve. Radars and shots are from Counter-Strike 2. Shots: renders from @A via @B. Vertigo and Train: shots by the @C team.',
  none:'Clear all',all:'Select all',play:'Play',noMap:'Choose at least one map',avg:'average',spots:n=>`${n} ${n==1?'spot':'spots'}`,
  which:'Which map?',pick:'Choose a map',next:'Next',sum:'Results',answer:'Submit',pin:'Pin a spot on the radar',first:'Choose a map first',fail:'The shot did not load, check your connection',fl:['Upper','Lower'],
  time:'Time is up',wrong:m=>`Wrong map, this is ${m}`,exact:'Right on the spot',off:d=>`Off by ${d} m`,floor:', wrong floor',is:p=>`. This is ${p}`,
- rank:['You live here','You know the maps very well','Not bad, but you have blind spots','Time to go run around the maps'],of:(m,p)=>`out of ${m} (${p}%). `,newb:'First result with these settings.',rec:o=>`New record! Previous: ${o}.`,best:o=>`Record: ${o}.`,lvl:n=>` Difficulty: ${n}.`,mine:'custom',share:(n,a,b)=>`Guess the CS2 spot, ${n} difficulty: ${a} out of ${b}`,shot:'A shot from a CS2 map. Guess where it was taken',radar:'Map radar',map:'Map'}};
+ rank:['You live here','You know the maps very well','Not bad, but you have blind spots','Time to go run around the maps'],of:(m,p)=>`out of ${m} (${p}%). `,newb:'First result with these settings.',rec:o=>`New record! Previous: ${o}.`,best:o=>`Record: ${o}.`,lvl:n=>` Difficulty: ${n}.`,mine:'custom',share:(n,a,b)=>`Guess the CS2 spot, ${n} difficulty: ${a} out of ${b}`,shot:'A shot from a CS2 map. Guess where it was taken',radar:'Map radar',small:'Make the radar smaller',large:'Make the radar larger',map:'Map'}};
 const LINKS={'@A':'<a href="https://huggingface.co/datasets/blanchon/opencs2_dataset">opencs2_dataset</a> (CC BY 4.0)','@B':'<a href="https://cola129.github.io/cs2nadeslineups/">CS2 Nades</a>','@C':'<a href="https://github.com/ErikasAtko/CS2-GeoGuessr">CS2-GeoGuessr</a>'};
 let lang=load('lang',null);if(!T[lang])lang=/^(ru|uk|be|kk)/i.test(navigator.language||'')?'ru':'en';
 const tr=k=>T[lang][k],name=m=>lang=='en'?m.en:m.n,where=s=>s[lang=='en'?6:5],two=(a,b)=>lang=='en'?b:a;
 const words=()=>{document.documentElement.lang=lang;document.title=tr('title');for(const e of document.querySelectorAll('[data-t]'))e.textContent=tr(e.dataset.t);
- $('foot').innerHTML=tr('foot').replace(/@[ABC]/g,x=>LINKS[x]);$('shot').setAttribute('aria-label',tr('shot'));$('rimg').alt=tr('radar');$('pick').setAttribute('aria-label',tr('map'));
+ $('foot').innerHTML=tr('foot').replace(/@[ABC]/g,x=>LINKS[x]);$('shot').setAttribute('aria-label',tr('shot'));$('rimg').alt=tr('radar');$('pick').setAttribute('aria-label',tr('map'));$('back').title=tr('pick');$('less').setAttribute('aria-label',tr('small'));$('more').setAttribute('aria-label',tr('large'));
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.lang==lang)};
 // варианты: [значение, по-русски, по-английски]
 const OPT=[
@@ -210,8 +213,11 @@ function draw(reset){
  const s=SPOTS[g.q[g.r]],m=M[g.map];if(reset)view={s:1,x:0,y:0};
  $('rnd').textContent=`${g.r+1} / ${g.q.length}`;$('pts').textContent=fmt(g.sum);
  $('mapn').textContent=g.cfg.h&&!g.done?tr('which'):name(M[s[0]]);
- $('pick').hidden=!g.cfg.h||g.done;
- $('pick').innerHTML=`<option value="">${tr('pick')}</option>`+MAPS.map(x=>`<option value="${x.k}"${x.k==g.map?' selected':''}>${name(x)}</option>`).join('');
+ const choose=!g.map;$('side').classList.toggle('choose',choose);
+ $('pick').hidden=!choose;$('radar').hidden=$('top').hidden=$('act').hidden=choose;
+ if(choose)$('pick').innerHTML=MAPS.map(x=>`<button data-m="${x.k}">${name(x)}</button>`).join('');
+ $('back').hidden=!g.cfg.h||g.done;if(m)$('back').textContent='← '+name(m);
+ size();
  $('floors').hidden=!m?.fl.length;$('floors').innerHTML=(m?.fl||[]).map((_,i)=>`<button data-f="${i}" aria-pressed="${i==g.floor}">${tr('fl')[i]}</button>`).join('');
  $('rimg').hidden=!m;if(m)$('rimg').src=`maps/${m.k}${g.floor||''}.webp`;
  $('res').hidden=!g.done;
@@ -219,6 +225,9 @@ function draw(reset){
  $('act').textContent=g.done?(g.r+1<g.q.length?tr('next'):tr('sum')):g.pin?tr('answer'):g.map?tr('pin'):tr('first');
  clock();place();
 }
+// размер радара выбирает игрок кнопками − и +
+const SZ=[220,300,400,520];let big=Math.min(3,Math.max(0,load('size',1)|0));
+function size(){$('side').style.setProperty('--w',SZ[big]+'px');$('less').disabled=!big;$('more').disabled=big==3}
 function place(){
  const w=$('radar').clientWidth,s=SPOTS[g.q[g.r]];$('pan').style.transform=`translate(${view.x*w}px,${view.y*w}px) scale(${view.s})`;
  const put=(e,p)=>{e.hidden=!p;if(p){e.style.left=(p[0]*view.s+view.x)*100+'%';e.style.top=(p[1]*view.s+view.y)*100+'%'}};
@@ -256,7 +265,9 @@ function finish(){
 $('act').onclick=next;$('quit').onclick=menu;$('tomenu').onclick=menu;$('again').onclick=start;
 $('copy').onclick=async()=>{const t=tr('share')(lvl(),fmt(g.sum),fmt(g.q.length*5000))+'\n'+g.log.map(l=>l.p>4500?'🟩':l.p>2500?'🟨':l.p>800?'🟧':'🟥').join('');try{await navigator.clipboard.writeText(t);$('copy').textContent=tr('copied')}catch{$('copy').textContent=tr('nocopy')}};
 $('floors').onclick=e=>{const b=e.target.closest('button');if(b){g.floor=+b.dataset.f;draw()}};
-$('pick').onchange=e=>{g.map=e.target.value||null;g.pin=null;g.floor=0;draw(true)};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){g.map=b.dataset.m;g.pin=null;g.floor=0;draw(true)}};
+$('back').onclick=()=>{g.map=null;g.pin=null;draw(true)};
+$('less').onclick=()=>{big--;save('size',big);size();place()};$('more').onclick=()=>{big++;save('size',big);size();place()};
 addEventListener('keydown',e=>{if($('play').hidden||e.target.matches('button,select'))return;if(e.code=='Space'||e.code=='Enter'){e.preventDefault();next()}});
 
 // радар: клик ставит точку, колесо и щипок приближают, перетаскивание двигает
