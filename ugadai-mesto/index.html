@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><title>Угадай место CS2</title>
-<meta name="claude:search" content="Игра в стиле GeoGuessr по Counter-Strike 2: показывают скриншот с карты, нужно поставить точку на радаре, где он снят. 10 карт, почти 700 мест, четыре уровня сложности: от обычного до кошмара с обрезанным, чёрно-белым и зеркальным кадром на секунду.">
+<meta name="claude:search" content="Игра в стиле GeoGuessr по Counter-Strike 2: показывают скриншот с карты, нужно поставить точку на радаре, где он снят. 10 карт, почти 700 мест, русский и английский язык, четыре уровня сложности: от обычного до кошмара с обрезанным, чёрно-белым и зеркальным кадром на секунду.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Russo+One&display=swap">
 <style>
@@ -20,6 +20,7 @@ button.go{background:var(--go);color:var(--goink);border-color:var(--go);font-si
 #menu header::before{content:"";position:absolute;inset:0;background:linear-gradient(#24151233,#241512 97%)}
 .wrap{position:relative;max-width:1180px;margin:auto;padding:0 16px}
 h1{font-size:clamp(34px,6vw,52px);text-shadow:0 2px 18px #000a}
+#lang{position:absolute;top:16px;right:max(16px,calc(50% - 574px));z-index:1;display:flex;gap:6px}#lang button{padding:8px 14px}#lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #menu header p{margin:10px 0 0;max-width:560px;text-shadow:0 1px 8px #000}
 .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 12px}
 h2{font-size:22px}
@@ -43,13 +44,13 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:6px;font-wei
 footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--ink)}
 </style>
 <main id="menu">
-<header><div class="wrap"><h1>Угадай место CS2</h1><p>Смотришь на кадр и ставишь точку на радаре там, где он снят. Чем ближе, тем больше очков: максимум 5000 за раунд.</p></div></header>
+<header><div id="lang" role="group" aria-label="Язык / Language"><button data-lang="ru">Рус</button><button data-lang="en">Eng</button></div><div class="wrap"><h1 data-t="title">Угадай место CS2</h1><p data-t="intro">Смотришь на кадр и ставишь точку на радаре там, где он снят. Чем ближе, тем больше очков: максимум 5000 за раунд.</p></div></header>
 <div class="wrap">
-<div class="bar"><h2>Карты</h2><button id="all"></button></div>
+<div class="bar"><h2 data-t="maps">Карты</h2><button id="all"></button></div>
 <div id="tiles"></div>
-<h2 id="lvh">Сложность</h2><div id="lv"></div><div id="rounds"></div><details id="own"><summary>Настроить сложность самому</summary><div id="opts"></div></details>
+<h2 id="lvh" data-t="diff">Сложность</h2><div id="lv"></div><div id="rounds"></div><details id="own"><summary data-t="own">Настроить сложность самому</summary><div id="opts"></div></details>
 <button class="go" id="start"></button>
-<footer>Фанатская игра, не связана с Valve. Радары и кадры из Counter-Strike 2. Кадры: рендеры <a href="https://huggingface.co/datasets/blanchon/opencs2_dataset">opencs2_dataset</a> (CC BY 4.0) через <a href="https://cola129.github.io/cs2nadeslineups/">CS2 Nades</a>. Вертиго и Трейн: снимки команды <a href="https://github.com/ErikasAtko/CS2-GeoGuessr">CS2-GeoGuessr</a>.</footer>
+<footer id="foot"></footer>
 </div></main>
 
 <style>
@@ -63,7 +64,7 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 #time.low{background:var(--bad);color:#2a0d05}
 #quit{margin-left:auto}
 #side{position:absolute;right:16px;bottom:16px;width:min(330px,42vw);transition:width .18s;background:#241512f2;border-radius:12px;padding:8px}
-#side:hover,#side.big{width:min(74vh,60vw,720px)}
+#side:hover,#side.big{width:min(max(100vh - 270px,240px),60vw,720px)}
 #radar{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px;background:#170d0b;cursor:crosshair;touch-action:none;user-select:none}
 #pan{position:absolute;inset:0;transform-origin:0 0}
 #pan img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:brightness(1.35)}
@@ -83,7 +84,7 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 </style>
 <section id="play" hidden>
 <canvas id="shot" width="1152" height="648" role="img" aria-label="Кадр с карты CS2. Угадай, где он снят"></canvas>
-<div id="hud"><span class="chip" id="rnd"></span><span class="chip" id="mapn"></span><span class="chip num" id="pts"></span><span class="chip num" id="time"></span><button id="quit">Выйти</button></div>
+<div id="hud"><span class="chip" id="rnd"></span><span class="chip" id="mapn"></span><span class="chip num" id="pts"></span><span class="chip num" id="time"></span><button id="quit" data-t="quit">Выйти</button></div>
 <div id="side"><select id="pick" aria-label="Карта"></select><div class="tools" id="floors"></div>
 <div id="radar"><div id="pan"><img id="rimg" alt="Радар карты" draggable="false"><svg viewBox="0 0 1 1" preserveAspectRatio="none"><line id="ln" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg></div><i class="pin" id="mine" style="background:var(--me)"></i><i class="pin" id="true" style="background:var(--hit)"></i></div>
 <div id="res" aria-live="polite"><span class="num" id="rp"></span><p id="rt"></p></div>
@@ -97,7 +98,7 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 #list p{margin:0;padding:10px 12px;font-size:15px}#list b{display:block;font-size:18px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 </style>
-<main id="end" hidden><div class="wrap"><h1 id="et"></h1><div class="num t" id="es"></div><p id="ep"></p><div class="acts"><button class="go" id="again">Ещё раз</button><button id="tomenu">Выбрать карты</button><button id="copy">Скопировать результат</button></div><div id="list"></div></div></main>
+<main id="end" hidden><div class="wrap"><h1 id="et"></h1><div class="num t" id="es"></div><p id="ep"></p><div class="acts"><button class="go" id="again" data-t="again">Ещё раз</button><button id="tomenu" data-t="tomenu">Выбрать карты</button><button id="copy" data-t="copy">Скопировать результат</button></div><div id="list"></div></div></main>
 
 <script src="data.js"></script>
 <script>
@@ -105,21 +106,42 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 const $=i=>document.getElementById(i),M=Object.fromEntries(MAPS.map(m=>[m.k,m]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('cs2place-'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('cs2place-'+k,JSON.stringify(v))}catch{}};
+const T={
+ru:{title:'Угадай место CS2',intro:'Смотришь на кадр и ставишь точку на радаре там, где он снят. Чем ближе, тем больше очков: максимум 5000 за раунд.',maps:'Карты',diff:'Сложность',own:'Настроить сложность самому',quit:'Выйти',again:'Ещё раз',tomenu:'Выбрать карты',copy:'Скопировать результат',copied:'Скопировано',nocopy:'Не вышло скопировать',
+ foot:'Фанатская игра, не связана с Valve. Радары и кадры из Counter-Strike 2. Кадры: рендеры @A через @B. Вертиго и Трейн: снимки команды @C.',
+ none:'Снять все',all:'Выбрать все',play:'Играть',noMap:'Выбери хотя бы одну карту',avg:'в среднем',spots:n=>`${n} ${plural(n,'место','места','мест')}`,
+ which:'Какая карта?',pick:'Выбери карту',next:'Дальше',sum:'Итоги',answer:'Ответить',pin:'Поставь точку на радаре',first:'Сначала выбери карту',fail:'Кадр не загрузился, проверь интернет',fl:['Верх','Низ'],
+ time:'Время вышло',wrong:m=>`Не та карта, это ${m}`,exact:'Точно в цель',off:d=>`Мимо на ${d} м`,floor:', не тот этаж',is:p=>`. Это ${p}`,
+ rank:['Ты тут живёшь','Карту знаешь отлично','Неплохо, но есть слепые зоны','Пора побегать по картам'],of:(m,p)=>`из ${m} (${p}%). `,newb:'Первый результат с такими настройками.',rec:o=>`Новый рекорд! Прошлый: ${o}.`,best:o=>`Рекорд: ${o}.`,lvl:n=>` Сложность: ${n}.`,mine:'своя',share:(n,a,b)=>`Угадай место CS2, сложность «${n}»: ${a} из ${b}`,shot:'Кадр с карты CS2. Угадай, где он снят',radar:'Радар карты',map:'Карта'},
+en:{title:'Guess the CS2 spot',intro:'Look at the shot and pin the place on the radar where it was taken. The closer you are, the more points you get, up to 5,000 a round.',maps:'Maps',diff:'Difficulty',own:'Set your own difficulty',quit:'Quit',again:'Play again',tomenu:'Choose maps',copy:'Copy result',copied:'Copied',nocopy:'Could not copy',
+ foot:'A fan game, not affiliated with Valve. Radars and shots are from Counter-Strike 2. Shots: renders from @A via @B. Vertigo and Train: shots by the @C team.',
+ none:'Clear all',all:'Select all',play:'Play',noMap:'Choose at least one map',avg:'average',spots:n=>`${n} ${n==1?'spot':'spots'}`,
+ which:'Which map?',pick:'Choose a map',next:'Next',sum:'Results',answer:'Submit',pin:'Pin a spot on the radar',first:'Choose a map first',fail:'The shot did not load, check your connection',fl:['Upper','Lower'],
+ time:'Time is up',wrong:m=>`Wrong map, this is ${m}`,exact:'Right on the spot',off:d=>`Off by ${d} m`,floor:', wrong floor',is:p=>`. This is ${p}`,
+ rank:['You live here','You know the maps very well','Not bad, but you have blind spots','Time to go run around the maps'],of:(m,p)=>`out of ${m} (${p}%). `,newb:'First result with these settings.',rec:o=>`New record! Previous: ${o}.`,best:o=>`Record: ${o}.`,lvl:n=>` Difficulty: ${n}.`,mine:'custom',share:(n,a,b)=>`Guess the CS2 spot, ${n} difficulty: ${a} out of ${b}`,shot:'A shot from a CS2 map. Guess where it was taken',radar:'Map radar',map:'Map'}};
+const LINKS={'@A':'<a href="https://huggingface.co/datasets/blanchon/opencs2_dataset">opencs2_dataset</a> (CC BY 4.0)','@B':'<a href="https://cola129.github.io/cs2nadeslineups/">CS2 Nades</a>','@C':'<a href="https://github.com/ErikasAtko/CS2-GeoGuessr">CS2-GeoGuessr</a>'};
+let lang=load('lang',null);if(!T[lang])lang=/^(ru|uk|be|kk)/i.test(navigator.language||'')?'ru':'en';
+const tr=k=>T[lang][k],name=m=>lang=='en'?m.en:m.n,where=s=>s[lang=='en'?6:5],two=(a,b)=>lang=='en'?b:a;
+const words=()=>{document.documentElement.lang=lang;document.title=tr('title');for(const e of document.querySelectorAll('[data-t]'))e.textContent=tr(e.dataset.t);
+ $('foot').innerHTML=tr('foot').replace(/@[ABC]/g,x=>LINKS[x]);$('shot').setAttribute('aria-label',tr('shot'));$('rimg').alt=tr('radar');$('pick').setAttribute('aria-label',tr('map'));
+ for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.lang==lang)};
+// варианты: [значение, по-русски, по-английски]
 const OPT=[
- {k:'n',t:'Раундов',v:[[5,'5'],[10,'10'],[20,'20'],[0,'Все']]},
- {k:'t',t:'Время на раунд',v:[[0,'Нет'],[60,'60 с'],[30,'30 с'],[20,'20 с'],[15,'15 с']]},
- {k:'c',t:'Сколько кадра видно',v:[[100,'Весь'],[50,'Половина'],[35,'Треть']]},
- {k:'f',t:'Кадр пропадает через',v:[[0,'Никогда'],[3,'3 с'],[1,'1 с']]},
- {k:'b',t:'Цвет',v:[[0,'Обычный'],[1,'Чёрно-белый']]},
- {k:'m',t:'Зеркало',v:[[0,'Нет'],[1,'Да']]},
- {k:'d',t:'Очки за промах',v:[[700,'Мягко'],[400,'Строго'],[200,'Жёстко']]},
- {k:'h',t:'Название карты',v:[[0,'Показывать'],[1,'Угадать самому']]}];
+ {k:'n',t:['Раундов','Rounds'],v:[[5,'5','5'],[10,'10','10'],[20,'20','20'],[0,'Все','All']]},
+ {k:'t',t:['Время на раунд','Time per round'],v:[[0,'Нет','Off'],[60,'60 с','60 s'],[30,'30 с','30 s'],[20,'20 с','20 s'],[15,'15 с','15 s']]},
+ {k:'c',t:['Сколько кадра видно','How much of the shot you see'],v:[[100,'Весь','All'],[50,'Половина','Half'],[35,'Треть','Third']]},
+ {k:'f',t:['Кадр пропадает через','Shot disappears after'],v:[[0,'Никогда','Never'],[3,'3 с','3 s'],[1,'1 с','1 s']]},
+ {k:'b',t:['Цвет','Colour'],v:[[0,'Обычный','Normal'],[1,'Чёрно-белый','Black and white']]},
+ {k:'m',t:['Зеркало','Mirrored'],v:[[0,'Нет','No'],[1,'Да','Yes']]},
+ {k:'d',t:['Очки за промах','Scoring for misses'],v:[[700,'Мягко','Soft'],[400,'Строго','Strict'],[200,'Жёстко','Harsh']]},
+ {k:'h',t:['Название карты','Map name'],v:[[0,'Показывать','Show'],[1,'Угадать самому','Guess it']]}];
 // d: на скольких юнитах промаха очки падают примерно в 2,7 раза
 const LV=[
- ['easy','Обычно','Весь кадр, без таймера, карта известна',{t:0,c:100,f:0,b:0,m:0,h:0,d:700}],
- ['hard','Сложно','Половина кадра, карту угадываешь сам, 30 секунд',{t:30,c:50,f:0,b:0,m:0,h:1,d:400}],
- ['harder','Жесть','Треть кадра без цвета на 3 секунды, на ответ 20 секунд',{t:20,c:35,f:3,b:1,m:0,h:1,d:200}],
- ['hell','Кошмар','Как «Жесть», но зеркально, на 1 секунду, на ответ 15 секунд',{t:15,c:35,f:1,b:1,m:1,h:1,d:200}]];
+ ['easy',['Обычно','Весь кадр, без таймера, карта известна'],['Normal','Full shot, no timer, map is known'],{t:0,c:100,f:0,b:0,m:0,h:0,d:700}],
+ ['hard',['Сложно','Половина кадра, карту угадываешь сам, 30 секунд'],['Hard','Half the shot, you guess the map, 30 seconds'],{t:30,c:50,f:0,b:0,m:0,h:1,d:400}],
+ ['harder',['Жесть','Треть кадра без цвета на 3 секунды, на ответ 20 секунд'],['Brutal','A third of the shot in black and white for 3 seconds, 20 seconds to answer'],{t:20,c:35,f:3,b:1,m:0,h:1,d:200}],
+ ['hell',['Кошмар','Как «Жесть», но зеркально, на 1 секунду, на ответ 15 секунд'],['Nightmare','Like Brutal, but mirrored, shown for 1 second, 15 seconds to answer'],{t:15,c:35,f:1,b:1,m:1,h:1,d:200}]];
+const lvl=()=>{const l=LV.find(l=>l[0]==g.cfg.lv);return l?two(l[1],l[2])[0]:tr('mine')};
 let cfg={n:5,maps:MAPS.map(m=>m.k),...load('cfg',{})};
 if(!('lv'in cfg))Object.assign(cfg,{lv:'hard'},LV[1][3]);
 cfg.maps=cfg.maps.filter(k=>M[k]);
@@ -130,29 +152,30 @@ const sheets=new Map(),sheet=s=>{const u=`shots/${s[0]}-${s.j/10|0}.webp`;let p=
  p??=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{sheets.delete(u);no()};i.src=u});
  sheets.set(u,p);if(sheets.size>4)sheets.delete(sheets.keys().next().value);return p};
 const paint=async(c,s)=>{const i=await sheet(s);c.getContext('2d').drawImage(i,0,s.j%10*648,1152,648,0,0,c.width,c.height)};
-const fmt=n=>n.toLocaleString('ru-RU');
+const fmt=n=>n.toLocaleString(lang=='en'?'en-US':'ru-RU');
 const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
 
 function show(id){for(const i of['menu','play','end'])$(i).hidden=i!=id;scrollTo(0,0)}
 function menu(){
- clearInterval(tick);clearTimeout(flash);g=null;show('menu');
+ clearInterval(tick);clearTimeout(flash);g=null;show('menu');words();
  const st=load('stat',{});
- $('tiles').innerHTML=MAPS.map(m=>{const a=st[m.k];return`<button data-k="${m.k}" aria-pressed="${cfg.maps.includes(m.k)}"><img src="maps/${m.k}.webp" alt=""><b>${m.n}</b><span>${m.c} ${plural(m.c,'место','места','мест')}${a?`<br>в среднем ${fmt(Math.round(a[0]/a[1]))}`:''}</span></button>`}).join('');
- const field=o=>`<fieldset><legend>${o.t}</legend><div class="seg">${o.v.map(([v,l])=>`<button data-o="${o.k}" data-v="${v}" aria-pressed="${cfg[o.k]==v}">${l}</button>`).join('')}</div></fieldset>`;
+ $('tiles').innerHTML=MAPS.map(m=>{const a=st[m.k];return`<button data-k="${m.k}" aria-pressed="${cfg.maps.includes(m.k)}"><img src="maps/${m.k}.webp" alt=""><b>${name(m)}</b><span>${tr('spots')(m.c)}${a?`<br>${tr('avg')} ${fmt(Math.round(a[0]/a[1]))}`:''}</span></button>`}).join('');
+ const field=o=>`<fieldset><legend>${two(...o.t)}</legend><div class="seg">${o.v.map(([v,x,y])=>`<button data-o="${o.k}" data-v="${v}" aria-pressed="${cfg[o.k]==v}">${two(x,y)}</button>`).join('')}</div></fieldset>`;
  $('rounds').innerHTML=field(OPT[0]);$('opts').innerHTML=OPT.slice(1).map(field).join('');
- $('lv').innerHTML=LV.map(([k,n,t])=>`<button data-l="${k}" aria-pressed="${cfg.lv==k}"><b>${n}</b>${t}</button>`).join('');
- const c=pool().length;$('all').textContent=cfg.maps.length==MAPS.length?'Снять все':'Выбрать все';
- $('start').disabled=!c;$('start').textContent=c?`Играть: ${c} ${plural(c,'место','места','мест')}`:'Выбери хотя бы одну карту';
+ $('lv').innerHTML=LV.map(([k,x,y])=>`<button data-l="${k}" aria-pressed="${cfg.lv==k}"><b>${two(x,y)[0]}</b>${two(x,y)[1]}</button>`).join('');
+ const c=pool().length;$('all').textContent=cfg.maps.length==MAPS.length?tr('none'):tr('all');
+ $('start').disabled=!c;$('start').textContent=c?`${tr('play')}: ${tr('spots')(c)}`:tr('noMap');
 }
 const pool=()=>SPOTS.map((s,i)=>i).filter(i=>cfg.maps.includes(SPOTS[i][0]));
 const shuf=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='start')return start();
+ if(b.dataset.lang){lang=b.dataset.lang;save('lang',lang)}
  if(b.id=='all')cfg.maps=cfg.maps.length==MAPS.length?[]:MAPS.map(m=>m.k);
  else if(b.dataset.k)cfg.maps=cfg.maps.includes(b.dataset.k)?cfg.maps.filter(k=>k!=b.dataset.k):[...cfg.maps,b.dataset.k];
  else if(b.dataset.l)Object.assign(cfg,LV.find(l=>l[0]==b.dataset.l)[3],{lv:b.dataset.l});
  else if(b.dataset.o){cfg[b.dataset.o]=+b.dataset.v;if(b.dataset.o!='n')cfg.lv=LV.find(l=>Object.entries(l[3]).every(([k,v])=>cfg[k]==v))?.[0]||'own'}
- const key=b.dataset.l?`[data-l=${b.dataset.l}]`:b.dataset.k?`[data-k=${b.dataset.k}]`:b.dataset.o?`[data-o=${b.dataset.o}][data-v="${b.dataset.v}"]`:'#all';
+ const key=b.dataset.lang?`[data-lang=${b.dataset.lang}]`:b.dataset.l?`[data-l=${b.dataset.l}]`:b.dataset.k?`[data-k=${b.dataset.k}]`:b.dataset.o?`[data-o=${b.dataset.o}][data-v="${b.dataset.v}"]`:'#all';
  save('cfg',cfg);const y=scrollY;menu();scrollTo(0,y);document.querySelector(key).focus({preventScroll:true})};
 
 // показать кадр с помехами уровня; при куске выбираем из случайных самый подробный, чтобы не попалась голая стена
@@ -180,20 +203,20 @@ function round(){
   if(g.cfg.f)flash=setTimeout(()=>im.classList.add('off'),g.cfg.f*1000);
   if(g.cfg.t)tick=setInterval(()=>{g.left--;clock();if(g.left<=0)answer()},1000);
   if(g.q[nr+1]!=null)sheet(SPOTS[g.q[nr+1]]).catch(()=>{})
- }).catch(()=>{if(g==now&&g.r==nr)$('mapn').textContent='Кадр не загрузился, проверь интернет'});
+ }).catch(()=>{if(g==now&&g.r==nr)$('mapn').textContent=tr('fail')});
 }
 function clock(){$('time').hidden=!g.cfg.t||g.done;$('time').textContent=g.left;$('time').classList.toggle('low',g.left<=5)}
 function draw(reset){
  const s=SPOTS[g.q[g.r]],m=M[g.map];if(reset)view={s:1,x:0,y:0};
  $('rnd').textContent=`${g.r+1} / ${g.q.length}`;$('pts').textContent=fmt(g.sum);
- $('mapn').textContent=g.cfg.h&&!g.done?'Какая карта?':M[s[0]].n;
+ $('mapn').textContent=g.cfg.h&&!g.done?tr('which'):name(M[s[0]]);
  $('pick').hidden=!g.cfg.h||g.done;
- $('pick').innerHTML='<option value="">Выбери карту</option>'+MAPS.map(x=>`<option value="${x.k}"${x.k==g.map?' selected':''}>${x.n}</option>`).join('');
- $('floors').hidden=!m?.fl.length;$('floors').innerHTML=(m?.fl||[]).map((f,i)=>`<button data-f="${i}" aria-pressed="${i==g.floor}">${f}</button>`).join('');
+ $('pick').innerHTML=`<option value="">${tr('pick')}</option>`+MAPS.map(x=>`<option value="${x.k}"${x.k==g.map?' selected':''}>${name(x)}</option>`).join('');
+ $('floors').hidden=!m?.fl.length;$('floors').innerHTML=(m?.fl||[]).map((_,i)=>`<button data-f="${i}" aria-pressed="${i==g.floor}">${tr('fl')[i]}</button>`).join('');
  $('rimg').hidden=!m;if(m)$('rimg').src=`maps/${m.k}${g.floor||''}.webp`;
  $('res').hidden=!g.done;
  $('act').disabled=!g.done&&!g.pin;
- $('act').textContent=g.done?(g.r+1<g.q.length?'Дальше':'Итоги'):g.pin?'Ответить':g.map?'Поставь точку на радаре':'Сначала выбери карту';
+ $('act').textContent=g.done?(g.r+1<g.q.length?tr('next'):tr('sum')):g.pin?tr('answer'):g.map?tr('pin'):tr('first');
  clock();place();
 }
 function place(){
@@ -215,24 +238,23 @@ function answer(){
  const st=load('stat',{}),a=st[s[0]]||[0,0];st[s[0]]=[a[0]+p,a[1]+1];save('stat',st);
  const meters=Math.round(d*.0254);
  $('rp').textContent='+'+fmt(p);
- $('rt').textContent=(!g.pin?'Время вышло':!ok?`Не та карта, это ${m.n}`:meters<2?'Точно в цель':`Мимо на ${meters} м`)+(wf?', не тот этаж':'')+(s[5]?`. Это ${s[5]}`:'');
+ $('rt').textContent=(!g.pin?tr('time'):!ok?tr('wrong')(name(m)):meters<2?tr('exact'):tr('off')(meters))+(wf?tr('floor'):'')+(where(s)?tr('is')(where(s)):'');
  g.map=s[0];g.floor=s[4];$('side').classList.add('big');draw(true);$('act').focus({preventScroll:true});
 }
 function next(){if(!g)return;if(!g.done){if(g.pin)answer();return}if(++g.r<g.q.length)round();else finish()}
 function finish(){
  const n=g.q.length,max=n*5000,pc=g.sum/max,key=[g.cfg.n,g.cfg.t,g.cfg.f,g.cfg.h,[...g.cfg.maps].sort(),...(g.cfg.c==100&&g.cfg.d==700&&!g.cfg.b&&!g.cfg.m?[]:[g.cfg.c,g.cfg.b,g.cfg.m,g.cfg.d])].join('|'),best=load('best',{}),old=best[key]||0;
  if(g.sum>old){best[key]=g.sum;save('best',best)}
- $('et').textContent=pc>.9?'Ты тут живёшь':pc>.7?'Карту знаешь отлично':pc>.45?'Неплохо, но есть слепые зоны':'Пора побегать по картам';
+ $('et').textContent=tr('rank')[pc>.9?0:pc>.7?1:pc>.45?2:3];
  $('es').textContent=fmt(g.sum);
- $('ep').textContent=`из ${fmt(max)} (${Math.round(pc*100)}%). `+(!old?'Первый результат с такими настройками.':g.sum>old?`Новый рекорд! Прошлый: ${fmt(old)}.`:`Рекорд: ${fmt(old)}.`);
- $('ep').textContent+=` Сложность: ${(LV.find(l=>l[0]==g.cfg.lv)||[0,'своя'])[1]}.`;
- $('list').innerHTML=g.log.map((l,i)=>{const s=SPOTS[g.q[i]];return`<div><canvas width="384" height="216"></canvas><p><b>${fmt(l.p)}</b>${M[s[0]].n}${s[5]?', '+s[5]:''}</p></div>`}).join('');
- $('copy').textContent='Скопировать результат';show('end');
+ $('ep').textContent=tr('of')(fmt(max),Math.round(pc*100))+(!old?tr('newb'):g.sum>old?tr('rec')(fmt(old)):tr('best')(fmt(old)))+tr('lvl')(lvl());
+  $('list').innerHTML=g.log.map((l,i)=>{const s=SPOTS[g.q[i]];return`<div><canvas width="384" height="216"></canvas><p><b>${fmt(l.p)}</b>${name(M[s[0]])}${where(s)?', '+where(s):''}</p></div>`}).join('');
+ $('copy').textContent=tr('copy');show('end');
  const cs=[...$('list').querySelectorAll('canvas')],q=g.q;
  (async()=>{for(const i of q.map((_,i)=>i).sort((a,b)=>q[a]-q[b]))await paint(cs[i],SPOTS[q[i]]).catch(()=>{})})();
 }
 $('act').onclick=next;$('quit').onclick=menu;$('tomenu').onclick=menu;$('again').onclick=start;
-$('copy').onclick=async()=>{const t=`Угадай место CS2, ${(LV.find(l=>l[0]==g.cfg.lv)||[0,'своя сложность'])[1]}: ${fmt(g.sum)} из ${fmt(g.q.length*5000)}\n`+g.log.map(l=>l.p>4500?'🟩':l.p>2500?'🟨':l.p>800?'🟧':'🟥').join('');try{await navigator.clipboard.writeText(t);$('copy').textContent='Скопировано'}catch{$('copy').textContent='Не вышло скопировать'}};
+$('copy').onclick=async()=>{const t=tr('share')(lvl(),fmt(g.sum),fmt(g.q.length*5000))+'\n'+g.log.map(l=>l.p>4500?'🟩':l.p>2500?'🟨':l.p>800?'🟧':'🟥').join('');try{await navigator.clipboard.writeText(t);$('copy').textContent=tr('copied')}catch{$('copy').textContent=tr('nocopy')}};
 $('floors').onclick=e=>{const b=e.target.closest('button');if(b){g.floor=+b.dataset.f;draw()}};
 $('pick').onchange=e=>{g.map=e.target.value||null;g.pin=null;g.floor=0;draw(true)};
 addEventListener('keydown',e=>{if($('play').hidden||e.target.matches('button,select'))return;if(e.code=='Space'||e.code=='Enter'){e.preventDefault();next()}});
