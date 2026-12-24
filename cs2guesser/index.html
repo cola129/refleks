@@ -63,9 +63,9 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 .chip{background:#241512e6;border-radius:8px;padding:8px 14px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
 #time.low{background:var(--bad);color:#2a0d05}
 #quit{margin-left:auto}
-#side{position:absolute;right:16px;bottom:16px;width:min(var(--w,300px),44vw,max(100vh - 270px,220px));background:#241512f2;border-radius:12px;padding:8px}
-#side.big{width:min(max(var(--w,300px),400px),44vw,max(100vh - 270px,220px))}
-#side.choose{width:min(260px,60vw)}
+#side{position:absolute;right:16px;bottom:16px;width:min(var(--w,330px),48vw,max(100vh - 270px,242px));background:#241512f2;border-radius:12px;padding:8px}
+#side.big{width:min(max(var(--w,330px),440px),48vw,max(100vh - 270px,242px))}
+#side.choose{width:min(286px,60vw)}
 #radar{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px;background:#170d0b;cursor:crosshair;touch-action:none;user-select:none}
 #pan{position:absolute;inset:0;transform-origin:0 0}
 #pan img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:brightness(1.35)}
@@ -76,7 +76,7 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 #pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#pick button{padding:6px;font-size:15px}
 @media(max-height:420px){#pick{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #back{flex:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#less,#more{flex:0 0 44px;font-size:20px;padding:0;margin-left:auto}#more{margin-left:0}
-#act{width:100%;margin-top:8px}
+#act{width:100%;margin-top:8px;font-size:16px;padding:8px}
 #res{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:8px 4px 0}
 #res .num{font-size:34px;color:var(--go)}#res p{margin:0;text-align:right;font-size:15px}
 @media(max-width:760px) and (orientation:portrait){
@@ -103,7 +103,8 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 </style>
 <main id="end" hidden><div class="wrap"><h1 id="et"></h1><div class="num t" id="es"></div><p id="ep"></p><div class="acts"><button class="go" id="again" data-t="again">Ещё раз</button><button id="tomenu" data-t="tomenu">Выбрать карты</button><button id="copy" data-t="copy">Скопировать результат</button></div><div id="list"></div></div></main>
 
-<script src="data.js"></script>
+<!-- меняешь данные: переименуй файл (v3, v4…), иначе у игроков останется старый из кэша -->
+<script src="places-v2.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),M=Object.fromEntries(MAPS.map(m=>[m.k,m]));
@@ -124,7 +125,7 @@ en:{title:'CS2 Guesser',intro:'Look at the shot and pin the place on the radar w
  rank:['You live here','You know the maps very well','Not bad, but you have blind spots','Time to go run around the maps'],of:(m,p)=>`out of ${m} (${p}%). `,newb:'First result with these settings.',rec:o=>`New record! Previous: ${o}.`,best:o=>`Record: ${o}.`,lvl:n=>` Difficulty: ${n}.`,mine:'custom',share:(n,a,b)=>`CS2 Guesser, ${n} difficulty: ${a} out of ${b}`,shot:'A shot from a CS2 map. Guess where it was taken',radar:'Map radar',small:'Make the radar smaller',large:'Make the radar larger',map:'Map'}};
 const LINKS={'@A':'<a href="https://huggingface.co/datasets/blanchon/opencs2_dataset">opencs2_dataset</a> (CC BY 4.0)','@B':'<a href="https://cola129.github.io/cs2nadeslineups/">CS2 Nades</a>','@C':'<a href="https://github.com/ErikasAtko/CS2-GeoGuessr">CS2-GeoGuessr</a>'};
 let lang=load('lang',null);if(!T[lang])lang=/^(ru|uk|be|kk)/i.test(navigator.language||'')?'ru':'en';
-const tr=k=>T[lang][k],name=m=>lang=='en'?m.en:m.n,where=s=>s[lang=='en'?6:5],two=(a,b)=>lang=='en'?b:a;
+const tr=k=>T[lang][k],name=m=>lang=='en'&&m.en||m.n,where=s=>lang=='en'&&s[6]||s[5],two=(a,b)=>lang=='en'?b:a;
 const words=()=>{document.documentElement.lang=lang;document.title=tr('title');for(const e of document.querySelectorAll('[data-t]'))e.textContent=tr(e.dataset.t);
  $('foot').innerHTML=tr('foot').replace(/@[ABC]/g,x=>LINKS[x]);$('shot').setAttribute('aria-label',tr('shot'));$('rimg').alt=tr('radar');$('pick').setAttribute('aria-label',tr('map'));$('back').title=tr('pick');$('less').setAttribute('aria-label',tr('small'));$('more').setAttribute('aria-label',tr('large'));
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.lang==lang)};
@@ -225,9 +226,11 @@ function draw(reset){
  $('act').textContent=g.done?(g.r+1<g.q.length?tr('next'):tr('sum')):g.pin?tr('answer'):g.map?tr('pin'):tr('first');
  clock();place();
 }
-// размер радара выбирает игрок кнопками − и +
-const SZ=[220,300,400,520];let big=Math.min(3,Math.max(0,load('size',1)|0));
-function size(){$('side').style.setProperty('--w',SZ[big]+'px');$('less').disabled=!big;$('more').disabled=big==3}
+// радар: сначала маленький, первый «+» ставит обычный размер, дальше шаги по 10%
+const MIN=242,DEF=330,MAX=570,cap=()=>Math.max(MIN,Math.min(MAX,innerWidth*.48,innerHeight-270));let px=Math.min(MAX,Math.max(MIN,+load('px',MIN)||MIN));
+const cur=()=>Math.min(px,cap());
+function size(){const w=cur();$('side').style.setProperty('--w',w+'px');$('less').disabled=w<=MIN;$('more').disabled=w>=cap()-1}
+function step(up){const w=cur();px=Math.round(up?(w<=MIN?DEF:Math.min(cap(),w*1.1)):Math.max(MIN,w/1.1));save('px',px);size();place()}
 function place(){
  const w=$('radar').clientWidth,s=SPOTS[g.q[g.r]];$('pan').style.transform=`translate(${view.x*w}px,${view.y*w}px) scale(${view.s})`;
  const put=(e,p)=>{e.hidden=!p;if(p){e.style.left=(p[0]*view.s+view.x)*100+'%';e.style.top=(p[1]*view.s+view.y)*100+'%'}};
@@ -267,7 +270,7 @@ $('copy').onclick=async()=>{const t=tr('share')(lvl(),fmt(g.sum),fmt(g.q.length*
 $('floors').onclick=e=>{const b=e.target.closest('button');if(b){g.floor=+b.dataset.f;draw()}};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){g.map=b.dataset.m;g.pin=null;g.floor=0;draw(true)}};
 $('back').onclick=()=>{g.map=null;g.pin=null;draw(true)};
-$('less').onclick=()=>{big--;save('size',big);size();place()};$('more').onclick=()=>{big++;save('size',big);size();place()};
+$('less').onclick=()=>step(false);$('more').onclick=()=>step(true);
 addEventListener('keydown',e=>{if($('play').hidden||e.target.matches('button,select'))return;if(e.code=='Space'||e.code=='Enter'){e.preventDefault();next()}});
 
 // радар: клик ставит точку, колесо и щипок приближают, перетаскивание двигает
@@ -283,6 +286,7 @@ R.onpointermove=e=>{const q=ps.get(e.pointerId);if(!q)return;const p=at(e);
 R.onpointerup=e=>{if(!ps.delete(e.pointerId)||ps.size||moved||g.done||!g.map)return;const p=at(e);g.pin=[(p[0]-view.x)/view.s,(p[1]-view.y)/view.s];draw()};
 R.onpointercancel=e=>ps.delete(e.pointerId);
 const ro=new ResizeObserver(()=>{if(g&&!$('play').hidden)place()});ro.observe(R);
+addEventListener('resize',()=>{if(g&&!$('play').hidden)size()});
 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({g:$('play').hidden?null:g}));
