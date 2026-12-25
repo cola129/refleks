@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Дота-викторина</title>
+<!--og-->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cola129.github.io/refleks/dota-quiz/">
+<meta property="og:title" content="Дота-викторина">
+<meta property="og:description" content="Узнай героя по способности, собери предмет, вспомни цену. Каждый день общий вызов.">
+<meta property="og:image" content="https://cola129.github.io/refleks/dota-quiz/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🧙%3C/text%3E%3C/svg%3E">
+<!--/og-->
 <meta name="description" content="Викторина по Dota 2: узнай героя по способности или кусочку портрета, собери предмет, вспомни цену.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
@@ -20,7 +31,7 @@ button.fill{background:var(--gold);border-color:var(--gold);color:var(--deep)}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .lead{max-width:52ch;margin:14px 0 26px;font-size:21px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
-.modes button{text-align:left;padding:18px 20px}.modes b{display:block;font-size:24px}.modes span{font-weight:500}
+.modes .day{grid-column:1/-1}.modes div.day{border:2px solid var(--line);border-radius:8px;padding:18px 20px}.modes button{text-align:left;padding:18px 20px}.modes b{display:block;font-size:24px}.modes span{font-weight:500}
 fieldset{border:0;padding:0;margin:0 0 26px}legend{padding:0;margin-bottom:8px;font-weight:700}
 label{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-right:22px;cursor:pointer}input{width:22px;height:22px;accent-color:var(--gold)}
 .hud{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
@@ -51,7 +62,11 @@ const CDN='https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/'
 const H=D.h.map(([n,k,a,r,s])=>({n,k,a,r,s,img:CDN+'heroes/'+k+'.png'})),T=D.t.map(([n,k,c,p])=>({n,k,c,p,img:CDN+'items/'+k+'.png'}));
 const ATTR={str:'Сила',agi:'Ловкость',int:'Интеллект',all:'Универсальный'};
 const TOP={ab:'Способности',it:'Предметы',he:'Герои'};
-const app=document.getElementById('app'),R=n=>Math.random()*n|0,pick=a=>a[R(a.length)];
+const app=document.getElementById('app'),rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
+ // вызов дня: у всех одни и те же вопросы, поэтому на время их выбора случайность берётся с зерном
+ today=()=>{const d=new Date();return Math.max(1,Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,25))/864e5)+1)};
+let rand=Math.random;
+const R=n=>rand()*n|0,pick=a=>a[R(a.length)];
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let mem={};try{mem=JSON.parse(localStorage.getItem('dota-quiz'))||{}}catch(e){}
@@ -75,17 +90,18 @@ function home(){
   cancelAnimationFrame(raf);G=null;
   app.innerHTML=`<h1>Дота-викторина</h1><p class="lead">Узнавай героев по способностям и кусочкам портретов, собирай предметы и вспоминай цены.</p>
   <fieldset><legend>О чём спрашивать</legend>${Object.keys(TOP).map(k=>`<label><input type="checkbox" value="${k}" ${mem.top.includes(k)?'checked':''}>${TOP[k]}</label>`).join('')}</fieldset>
-  <div class="modes"><button class="fill" data-m="round"><b>Раунд</b><span>10 вопросов, быстрый ответ даёт больше очков. Рекорд: ${mem.round}</span></button><button data-m="live"><b>Выживание</b><span>Играешь до трёх ошибок. Рекорд: ${mem.live}</span></button></div>
-  <small>Отвечать можно клавишами 1–4, дальше по Enter. Названия на английском. Фан-проект, не связан с Valve. Картинки принадлежат Valve, данные о героях и предметах из OpenDota.</small>`;
+  <div class="modes">${mem.day?.d==today()?`<div class="day"><b>Вызов дня №${today()}</b><span>Сегодня у тебя ${mem.day.v} очков, верно ${mem.day.right} из 10. Завтра будут новые вопросы.</span></div>`:`<button class="day" data-m="day"><b>Вызов дня №${today()}</b><span>10 вопросов, одинаковых для всех. Одна попытка в день, темы вперемешку.</span></button>`}<button class="fill" data-m="round"><b>Раунд</b><span>10 вопросов, быстрый ответ даёт больше очков. Рекорд: ${mem.round}</span></button><button data-m="live"><b>Выживание</b><span>Играешь до трёх ошибок. Рекорд: ${mem.live}</span></button></div>
+  <small>Отвечать можно клавишами 1–4, дальше по Enter. Названия на английском. Фан-проект, не связан с Valve. Картинки принадлежат Valve, данные о героях и предметах из OpenDota.<br><a style="color:inherit" href="https://cola129.github.io/refleks/projects/">Другие проекты</a></small>`;
   app.querySelectorAll('input').forEach(i=>i.onchange=()=>{const t=[...app.querySelectorAll('input:checked')].map(x=>x.value);if(!t.length){i.checked=true;return}mem.top=t;save()});
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>begin(b.dataset.m));
 }
-function begin(m){G={m,n:0,pts:0,right:0,lives:3,used:new Set(),miss:[]};G.next=make();ask()}
+function begin(m){G={m,day:m=='day'?today():0,mk:0,n:0,pts:0,right:0,lives:3,used:new Set(),miss:[]};G.next=make();ask()}
 const loadImg=s=>new Promise((y,n)=>{const i=new Image;i.onload=y;i.onerror=n;i.src=s});
 // вопрос показываем только когда загрузились все его картинки; битая картинка = другой вопрос
 async function make(){
-  const g=G;let bad=0;
-  while(bad<8){let q;for(let i=0;i<60;i++){q=pick(Q[pick(mem.top)])();if(!g.used.has(q.id))break}
+  const g=G,no=g.mk++;let bad=0;
+  while(bad<8){let q;if(g.day)rand=rng(g.day*100003+no*101+bad);for(let i=0;i<60;i++){q=pick(Q[pick(g.day?Object.keys(TOP):mem.top)])();if(!g.used.has(q.id))break}
+    rand=Math.random;
     g.used.add(q.id);
     const src=[...q.h.matchAll(/src="([^"]+)"/g)].map(m=>m[1]).concat(q.o.map(o=>o.img).filter(Boolean));
     try{await Promise.all(src.map(loadImg));return q}catch(e){bad++}}
@@ -93,7 +109,7 @@ async function make(){
 }
 async function ask(){
   const g=G;cancelAnimationFrame(raf);
-  const hud=g.m=='round'?`Вопрос ${g.n+1} из 10`:`Верно: ${g.right}`,rt=g.m=='round'?`Очки: ${g.pts}`:`Жизни: ${g.lives}`;
+  const hud=g.m!='live'?`Вопрос ${g.n+1} из 10`:`Верно: ${g.right}`,rt=g.m!='live'?`Очки: ${g.pts}`:`Жизни: ${g.lives}`;
   app.innerHTML=`<div class="hud"><span>${hud}</span><span>${rt}</span><button id="quit">Выйти</button></div><div id="time"><i></i></div><div id="ask"><p>Загружаю вопрос…</p></div><div id="ans"></div><div id="next" role="status"></div>`;
   document.getElementById('quit').onclick=home;
   const q=await g.next;if(G!==g)return;
@@ -110,17 +126,18 @@ function answer(i){
   [...document.getElementById('ans').children].forEach((b,k)=>{b.disabled=true;if(q.o[k].ok)b.classList.add('ok');else if(k==i)b.classList.add('bad')});
   const c=app.querySelector('.crop img');if(c)c.style.transform='none';
   let pts=0;if(ok){g.right++;pts=50+Math.round(g.left*50);g.pts+=pts}else{g.lives--;g.miss.push([q.q,q.e])}
-  g.n++;const end=g.m=='round'?g.n>=10:g.lives<=0;
-  const n=document.getElementById('next');n.innerHTML=`<p>${ok?(g.m=='round'?`Верно, +${pts}. `:'Верно. '):i<0?'Время вышло. ':'Мимо. '}${esc(q.e)}</p><button class="fill" id="go">${end?'Результат':'Дальше'}</button>`;
+  g.n++;const end=g.m!='live'?g.n>=10:g.lives<=0;
+  const n=document.getElementById('next');n.innerHTML=`<p>${ok?(g.m!='live'?`Верно, +${pts}. `:'Верно. '):i<0?'Время вышло. ':'Мимо. '}${esc(q.e)}</p><button class="fill" id="go">${end?'Результат':'Дальше'}</button>`;
   const go=document.getElementById('go');go.onclick=()=>{g.q=null;end?result():ask()};go.focus({preventScroll:true});if(go.getBoundingClientRect().bottom>innerHeight)go.scrollIntoView({block:'end'});
 }
 const RK=['Рекрут','Страж','Рыцарь','Герой','Легенда','Властелин','Божество','Титан'];
 function result(){
-  const g=G,round=g.m=='round',v=round?g.pts:g.right,old=mem[g.m],rec=v>old;if(rec){mem[g.m]=v;save()}
+  const g=G,day=g.day,round=g.m!='live',v=round?g.pts:g.right,old=mem[g.m],rec=!day&&v>old;if(rec){mem[g.m]=v;save()}
+  if(day&&mem.day?.d!=day){mem.day={d:day,v,right:g.right};save()}
   const r=RK[round?Math.min(7,v/125|0):Math.min(7,v/5|0)];
-  app.innerHTML=`<p style="margin:0">${round?`Верно ${g.right} из 10, очков`:'Верных ответов'}</p><div class="big">${v}</div><h2>Твой ранг: ${r}</h2><p>${rec?'Новый рекорд!':'Рекорд: '+mem[g.m]}</p><div class="row" style="margin-bottom:30px"><button class="fill" id="ag">Ещё раз</button><button id="sh">Поделиться</button><button id="hm">В меню</button></div>${g.miss.length?'<h2>Где ошибся</h2><ul id="miss">'+g.miss.map(m=>`<li>${esc(m[0])}<br><b>${esc(m[1])}</b></li>`).join('')+'</ul>':''}`;
-  G=null;const $=i=>document.getElementById(i);$('ag').onclick=()=>begin(g.m);$('hm').onclick=home;
-  $('sh').onclick=()=>{const t=`Дота-викторина: ${round?v+' очков в раунде':v+' верных в выживании'}, ранг ${r}\n${location.protocol.startsWith('http')?location.href:''}`.trim(),b=$('sh');const no=()=>{b.textContent='Не удалось скопировать'};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>b.textContent='Скопировано',no):no()};
+  app.innerHTML=`<p style="margin:0">${round?`Верно ${g.right} из 10, очков`:'Верных ответов'}</p><div class="big">${v}</div><h2>Твой ранг: ${r}</h2><p>${day?'Завтра будут новые вопросы.':rec?'Новый рекорд!':'Рекорд: '+mem[g.m]}</p><div class="row" style="margin-bottom:30px">${day?'':'<button class="fill" id="ag">Ещё раз</button>'}<button id="sh">Поделиться</button><button id="hm">В меню</button></div>${g.miss.length?'<h2>Где ошибся</h2><ul id="miss">'+g.miss.map(m=>`<li>${esc(m[0])}<br><b>${esc(m[1])}</b></li>`).join('')+'</ul>':''}`;
+  G=null;const $=i=>document.getElementById(i);if($('ag'))$('ag').onclick=()=>begin(g.m);$('hm').onclick=home;
+  $('sh').onclick=()=>{const t=`Дота-викторина${day?', вызов дня №'+day:''}: ${day?v+' очков, верно '+g.right+' из 10':round?v+' очков в раунде':v+' верных в выживании'}, ранг ${r}\n${location.protocol.startsWith('http')?location.href:''}`.trim(),b=$('sh');const no=()=>{b.textContent='Не удалось скопировать'};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>b.textContent='Скопировано',no):no()};
 }
 addEventListener('keydown',e=>{if(G&&!G.done&&G.q&&/^[1-4]$/.test(e.key)&&G.q.o[e.key-1])answer(e.key-1)});
 home();

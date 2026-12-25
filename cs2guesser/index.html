@@ -1,5 +1,17 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><title>CS2 Guesser</title>
+<!--og-->
+<meta name="description" content="Угадай по кадру, где это на карте. Игра дня, дуэли с другом, 10 карт.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cola129.github.io/refleks/cs2guesser/">
+<meta property="og:title" content="CS2 Guesser">
+<meta property="og:description" content="Угадай по кадру, где это на карте. Игра дня, дуэли с другом, 10 карт.">
+<meta property="og:image" content="https://cola129.github.io/refleks/cs2guesser/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E📍%3C/text%3E%3C/svg%3E">
+<!--/og-->
 <meta name="claude:search" content="Игра в стиле GeoGuessr по Counter-Strike 2: показывают скриншот с карты, нужно поставить точку на радаре, где он снят. 10 карт, почти 700 мест, русский и английский язык, четыре уровня сложности: от обычного до кошмара с обрезанным, чёрно-белым и зеркальным кадром на секунду.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Russo+One&display=swap">
@@ -41,11 +53,14 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:6px;font-wei
 #lv button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--goink)}#lv button[aria-pressed=true] b{color:var(--goink)}
 #lvh{margin:26px 0 12px}#rounds{margin:20px 0}details{margin-bottom:20px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
 #start{width:100%;min-height:58px;font-size:20px}
+.call{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:10px;padding:16px 18px;margin:0 0 16px}.call p{margin:4px 0 0;color:var(--dim)}.call>div{flex:1 1 280px}#duel{box-shadow:inset 0 0 0 2px var(--go)}
 footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--ink)}
 </style>
 <main id="menu">
 <header><div id="lang" role="group" aria-label="Язык / Language"><button data-lang="ru">Рус</button><button data-lang="en">Eng</button></div><div class="wrap"><h1 data-t="title">CS2 Guesser</h1><p data-t="intro">Смотришь на кадр и ставишь точку на радаре там, где он снят. Чем ближе, тем больше очков: максимум 5000 за раунд.</p></div></header>
 <div class="wrap">
+<section class="call" id="duel" hidden><div><h2 id="ut"></h2><p id="ux"></p></div><button class="go" id="ugo" data-t="duelGo"></button></section>
+<section class="call" id="daily"><div><h2 id="dt"></h2><p id="dx"></p></div><button id="dgo" data-t="dailyGo"></button></section>
 <div class="bar"><h2 data-t="maps">Карты</h2><button id="all"></button></div>
 <div id="tiles"></div>
 <h2 id="lvh" data-t="diff">Сложность</h2><div id="lv"></div><div id="rounds"></div><details id="own"><summary data-t="own">Настроить сложность самому</summary><div id="opts"></div></details>
@@ -101,7 +116,7 @@ footer{color:var(--dim);font-size:14px;padding:24px 0 32px}footer a{color:var(--
 #list p{margin:0;padding:10px 12px;font-size:15px}#list b{display:block;font-size:18px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 </style>
-<main id="end" hidden><div class="wrap"><h1 id="et"></h1><div class="num t" id="es"></div><p id="ep"></p><div class="acts"><button class="go" id="again" data-t="again">Ещё раз</button><button id="tomenu" data-t="tomenu">Выбрать карты</button><button id="copy" data-t="copy">Скопировать результат</button></div><div id="list"></div></div></main>
+<main id="end" hidden><div class="wrap"><h1 id="et"></h1><div class="num t" id="es"></div><p id="ep"></p><div class="acts"><button class="go" id="again" data-t="again">Ещё раз</button><button id="tomenu" data-t="tomenu">Выбрать карты</button><button id="copy" data-t="copy">Скопировать результат</button><button id="call"></button></div><div id="list"></div></div></main>
 
 <!-- меняешь данные: переименуй файл (v3, v4…), иначе у игроков останется старый из кэша -->
 <script src="places-v2.js"></script>
@@ -112,12 +127,16 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('cs2place-'+k))??d
 const save=(k,v)=>{try{localStorage.setItem('cs2place-'+k,JSON.stringify(v))}catch{}};
 const T={
 ru:{title:'CS2 Guesser',intro:'Смотришь на кадр и ставишь точку на радаре там, где он снят. Чем ближе, тем больше очков: максимум 5000 за раунд.',maps:'Карты',diff:'Сложность',own:'Настроить сложность самому',quit:'Выйти',again:'Ещё раз',tomenu:'Выбрать карты',copy:'Скопировать результат',copied:'Скопировано',nocopy:'Не вышло скопировать',
+ daily:n=>`Игра дня №${n}`,dailyTxt:'Пять кадров, одинаковых для всех. Половина кадра, карту угадываешь сам, 30 секунд.',dailyDone:a=>`Сегодня у тебя ${a} из 25 000. Завтра будут новые кадры.`,dailyGo:'Играть',dailyEnd:'Завтра будут новые кадры.',dailyShare:(n,a)=>`CS2 Guesser, игра дня №${n}: ${a} из 25 000`,
+ call:'Вызвать друга',called:'Ссылка скопирована',duelT:a=>`Тебя вызвали на дуэль. Надо набрать больше ${a}`,duelTxt:(n,l)=>`Те же кадры, что были у соперника. Раундов: ${n}, сложность: ${l}.`,duelGo:'Принять вызов',duelOld:'Ссылка на дуэль устарела',duelOldTxt:'В игре обновились кадры. Попроси соперника прислать новую.',duelWin:a=>`Ты победил! У соперника ${a}.`,duelLose:a=>`Соперник сильнее, у него ${a}.`,duelTie:'Ничья!',other:'Другие проекты',
  foot:'Фанатская игра, не связана с Valve. Радары и кадры из Counter-Strike 2. Кадры: рендеры @A через @B. Вертиго и Трейн: снимки команды @C.',
  none:'Снять все',all:'Выбрать все',play:'Играть',noMap:'Выбери хотя бы одну карту',avg:'в среднем',spots:n=>`${n} ${plural(n,'место','места','мест')}`,
  which:'Какая карта?',pick:'Выбери карту',next:'Дальше',sum:'Итоги',answer:'Ответить',pin:'Поставь точку на радаре',first:'Сначала выбери карту',fail:'Кадр не загрузился, проверь интернет',fl:['Верх','Низ'],
  time:'Время вышло',wrong:m=>`Не та карта, это ${m}`,exact:'Точно в цель',off:d=>`Мимо на ${d} м`,floor:', не тот этаж',is:p=>`. Это ${p}`,
  rank:['Ты тут живёшь','Карту знаешь отлично','Неплохо, но есть слепые зоны','Пора побегать по картам'],of:(m,p)=>`из ${m} (${p}%). `,newb:'Первый результат с такими настройками.',rec:o=>`Новый рекорд! Прошлый: ${o}.`,best:o=>`Рекорд: ${o}.`,lvl:n=>` Сложность: ${n}.`,mine:'своя',share:(n,a,b)=>`CS2 Guesser, сложность «${n}»: ${a} из ${b}`,shot:'Кадр с карты CS2. Угадай, где он снят',radar:'Радар карты',small:'Уменьшить радар',large:'Увеличить радар',map:'Карта'},
 en:{title:'CS2 Guesser',intro:'Look at the shot and pin the place on the radar where it was taken. The closer you are, the more points you get, up to 5,000 a round.',maps:'Maps',diff:'Difficulty',own:'Set your own difficulty',quit:'Quit',again:'Play again',tomenu:'Choose maps',copy:'Copy result',copied:'Copied',nocopy:'Could not copy',
+ daily:n=>`Daily game #${n}`,dailyTxt:'Five shots, the same for everyone. Half the shot, you guess the map, 30 seconds.',dailyDone:a=>`You scored ${a} out of 25,000 today. New shots tomorrow.`,dailyGo:'Play',dailyEnd:'New shots tomorrow.',dailyShare:(n,a)=>`CS2 Guesser, daily game #${n}: ${a} out of 25,000`,
+ call:'Challenge a friend',called:'Link copied',duelT:a=>`You have been challenged. Beat ${a}`,duelTxt:(n,l)=>`The same shots your opponent had. Rounds: ${n}, difficulty: ${l}.`,duelGo:'Accept',duelOld:'This challenge link is out of date',duelOldTxt:'The shots in the game have changed. Ask your opponent for a new link.',duelWin:a=>`You win! Your opponent scored ${a}.`,duelLose:a=>`Your opponent wins with ${a}.`,duelTie:'A tie!',other:'More projects',
  foot:'A fan game, not affiliated with Valve. Radars and shots are from Counter-Strike 2. Shots: renders from @A via @B. Vertigo and Train: shots by the @C team.',
  none:'Clear all',all:'Select all',play:'Play',noMap:'Choose at least one map',avg:'average',spots:n=>`${n} ${n==1?'spot':'spots'}`,
  which:'Which map?',pick:'Choose a map',next:'Next',sum:'Results',answer:'Submit',pin:'Pin a spot on the radar',first:'Choose a map first',fail:'The shot did not load, check your connection',fl:['Upper','Lower'],
@@ -127,7 +146,7 @@ const LINKS={'@A':'<a href="https://huggingface.co/datasets/blanchon/opencs2_dat
 let lang=load('lang',null);if(!T[lang])lang=/^(ru|uk|be|kk)/i.test(navigator.language||'')?'ru':'en';
 const tr=k=>T[lang][k],name=m=>lang=='en'&&m.en||m.n,where=s=>lang=='en'&&s[6]||s[5],two=(a,b)=>lang=='en'?b:a;
 const words=()=>{document.documentElement.lang=lang;document.title=tr('title');for(const e of document.querySelectorAll('[data-t]'))e.textContent=tr(e.dataset.t);
- $('foot').innerHTML=tr('foot').replace(/@[ABC]/g,x=>LINKS[x]);$('shot').setAttribute('aria-label',tr('shot'));$('rimg').alt=tr('radar');$('pick').setAttribute('aria-label',tr('map'));$('back').title=tr('pick');$('less').setAttribute('aria-label',tr('small'));$('more').setAttribute('aria-label',tr('large'));
+ $('foot').innerHTML=tr('foot').replace(/@[ABC]/g,x=>LINKS[x])+`<br><a href="https://cola129.github.io/refleks/projects/">${tr('other')}</a>`;$('shot').setAttribute('aria-label',tr('shot'));$('rimg').alt=tr('radar');$('pick').setAttribute('aria-label',tr('map'));$('back').title=tr('pick');$('less').setAttribute('aria-label',tr('small'));$('more').setAttribute('aria-label',tr('large'));
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.lang==lang)};
 // варианты: [значение, по-русски, по-английски]
 const OPT=[
@@ -145,7 +164,7 @@ const LV=[
  ['hard',['Сложно','Половина кадра, карту угадываешь сам, 30 секунд'],['Hard','Half the shot, you guess the map, 30 seconds'],{t:30,c:50,f:0,b:0,m:0,h:1,d:400}],
  ['harder',['Жесть','Треть кадра без цвета на 3 секунды, на ответ 20 секунд'],['Brutal','A third of the shot in black and white for 3 seconds, 20 seconds to answer'],{t:20,c:35,f:3,b:1,m:0,h:1,d:200}],
  ['hell',['Кошмар','Как «Жесть», но зеркально, на 1 секунду, на ответ 15 секунд'],['Nightmare','Like Brutal, but mirrored, shown for 1 second, 15 seconds to answer'],{t:15,c:35,f:1,b:1,m:1,h:1,d:200}]];
-const lvl=()=>{const l=LV.find(l=>l[0]==g.cfg.lv);return l?two(l[1],l[2])[0]:tr('mine')};
+const lvl=(c=g.cfg)=>{const l=LV.find(l=>l[0]==c.lv);return l?two(l[1],l[2])[0]:tr('mine')};
 let cfg={n:5,maps:MAPS.map(m=>m.k),...load('cfg',{})};
 if(!('lv'in cfg))Object.assign(cfg,{lv:'hard'},LV[1][3]);
 cfg.maps=cfg.maps.filter(k=>M[k]);
@@ -159,6 +178,23 @@ const paint=async(c,s)=>{const i=await sheet(s);c.getContext('2d').drawImage(i,0
 const fmt=n=>n.toLocaleString(lang=='en'?'en-US':'ru-RU');
 const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
 
+// игра дня и дуэли: одинаковые кадры и одинаковые куски кадров у всех, поэтому случайность с зерном
+const URL_='https://cola129.github.io/refleks/cs2guesser/';
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const today=()=>{const d=new Date();return Math.max(1,Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,25))/864e5)+1)};
+const dailyGame=n=>{const r=rng(Math.imul(n,2654435761)),ks=MAPS.map(m=>m.k);for(let i=ks.length;i>1;){const j=r()*i--|0;[ks[i],ks[j]]=[ks[j],ks[i]]}
+ const q=ks.slice(0,5).map(k=>{const a=SPOTS.map((s,i)=>i).filter(i=>SPOTS[i][0]==k);return a[r()*a.length|0]});
+ begin(q,{n:5,maps:ks,lv:'hard',...LV[1][3]},{daily:n,seed:n*1009})};
+// ссылка на дуэль: #duel=<всего мест>.<зерно>.<настройки>.<кадры>.<очки>
+const CK=['t','c','f','b','m','d','h'];
+const duelLink=()=>URL_+'#duel='+[SPOTS.length.toString(36),g.seed.toString(36),CK.map(k=>(+g.cfg[k]).toString(36)).join('-'),g.q.map(i=>i.toString(36)).join('-'),g.sum.toString(36)].join('.');
+const readDuel=()=>{const m=/^#duel=([\da-z.-]+)$/.exec(location.hash);if(!m)return null;
+ const[n,sd,c,q,sc]=m[1].split('.').map(p=>p.split('-').map(x=>parseInt(x,36)));
+ if(!sc||n[0]!=SPOTS.length||c.length!=CK.length||q.length>20||!q.every(i=>SPOTS[i])||!(sc[0]>=0&&sc[0]<=q.length*5000)||!(sd[0]>=0))return{old:true};
+ const o={n:q.length,maps:MAPS.map(m=>m.k)};for(const[i,k]of CK.entries()){if(!OPT.find(x=>x.k==k).v.some(v=>v[0]==c[i]))return{old:true};o[k]=c[i]}
+ o.lv=LV.find(l=>Object.entries(l[3]).every(([k,v])=>o[k]==v))?.[0]||'own';return{q,cfg:o,seed:sd[0],rival:sc[0]}};
+function begin(q,c,x){g={q,r:0,sum:0,log:[],cfg:c,left:0,seed:Math.random()*2**31|0,...x};show('play');round()}
+
 function show(id){for(const i of['menu','play','end'])$(i).hidden=i!=id;scrollTo(0,0)}
 function menu(){
  clearInterval(tick);clearTimeout(flash);g=null;show('menu');words();
@@ -167,6 +203,8 @@ function menu(){
  const field=o=>`<fieldset><legend>${two(...o.t)}</legend><div class="seg">${o.v.map(([v,x,y])=>`<button data-o="${o.k}" data-v="${v}" aria-pressed="${cfg[o.k]==v}">${two(x,y)}</button>`).join('')}</div></fieldset>`;
  $('rounds').innerHTML=field(OPT[0]);$('opts').innerHTML=OPT.slice(1).map(field).join('');
  $('lv').innerHTML=LV.map(([k,x,y])=>`<button data-l="${k}" aria-pressed="${cfg.lv==k}"><b>${two(x,y)[0]}</b>${two(x,y)[1]}</button>`).join('');
+ const dn=today(),dd=load('daily',null),done=dd?.d==dn;$('dt').textContent=tr('daily')(dn);$('dx').textContent=done?tr('dailyDone')(fmt(dd.s)):tr('dailyTxt');$('dgo').hidden=done;
+ const u=readDuel();$('duel').hidden=!u;if(u){$('ut').textContent=u.old?tr('duelOld'):tr('duelT')(fmt(u.rival));$('ux').textContent=u.old?tr('duelOldTxt'):tr('duelTxt')(u.q.length,lvl(u.cfg));$('ugo').hidden=!!u.old}
  const c=pool().length;$('all').textContent=cfg.maps.length==MAPS.length?tr('none'):tr('all');
  $('start').disabled=!c;$('start').textContent=c?`${tr('play')}: ${tr('spots')(c)}`:tr('noMap');
 }
@@ -174,6 +212,8 @@ const pool=()=>SPOTS.map((s,i)=>i).filter(i=>cfg.maps.includes(SPOTS[i][0]));
 const shuf=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='start')return start();
+ if(b.id=='dgo')return dailyGame(today());
+ if(b.id=='ugo'){const u=readDuel();return u&&!u.old?begin(u.q,u.cfg,{rival:u.rival,seed:u.seed}):menu()}
  if(b.dataset.lang){lang=b.dataset.lang;save('lang',lang)}
  if(b.id=='all')cfg.maps=cfg.maps.length==MAPS.length?[]:MAPS.map(m=>m.k);
  else if(b.dataset.k)cfg.maps=cfg.maps.includes(b.dataset.k)?cfg.maps.filter(k=>k!=b.dataset.k):[...cfg.maps,b.dataset.k];
@@ -184,9 +224,9 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 
 // показать кадр с помехами уровня; при куске выбираем из случайных самый подробный, чтобы не попалась голая стена
 function shoot(x,i,s){
- const c=g.cfg,y0=s.j%10*648,k=c.c/100,w=1152*k,h=648*k;let bx=0,by=0;
+ const c=g.cfg,rnd=rng(g.seed+g.r*7919),y0=s.j%10*648,k=c.c/100,w=1152*k,h=648*k;let bx=0,by=0;
  if(k<1){const t=document.createElement('canvas');t.width=64;t.height=36;const y=t.getContext('2d',{willReadFrequently:true});let top=-1;
-  for(let n=0;n<5;n++){const X=Math.random()*(1152-w),Y=Math.random()*(648-h);y.drawImage(i,X,y0+Y,w,h,0,0,64,36);
+  for(let n=0;n<5;n++){const X=rnd()*(1152-w)|0,Y=rnd()*(648-h)|0;y.drawImage(i,X,y0+Y,w,h,0,0,64,36);
    const d=y.getImageData(0,0,64,36).data;let e=0;for(let q=4;q<d.length;q+=4)e+=Math.abs(d[q+1]-d[q-3]);if(e>top){top=e;bx=X;by=Y}}}
  x.save();if(c.m){x.translate(1152,0);x.scale(-1,1)}x.drawImage(i,bx,y0+by,w,h,0,0,1152,648);x.restore();
 }
@@ -196,7 +236,7 @@ function start(){
  if(fresh.length<n){const old=shuf(all.filter(i=>seen.has(id(i))));old.forEach(i=>seen.delete(id(i)));save('seen',[...seen]);fresh=[...fresh,...old]}
  // при нескольких картах чередуем их, чтобы большие не забивали маленькие
  let q=fresh;if(cfg.maps.length>1&&cfg.n){const by={};for(const i of fresh)(by[SPOTS[i][0]]??=[]).push(i);const ks=shuf(Object.keys(by));q=[];while(q.length<n&&ks.some(k=>by[k].length))for(const k of ks)if(by[k].length)q.push(by[k].shift())}
- g={q:q.slice(0,n),r:0,sum:0,log:[],cfg:{...cfg},left:0};show('play');round();
+ begin(q.slice(0,n),{...cfg});
 }
 function round(){
  const s=SPOTS[g.q[g.r]];g.pin=null;g.done=false;g.floor=0;g.map=g.cfg.h?null:s[0];g.left=g.cfg.t;
@@ -256,17 +296,22 @@ function answer(){
 function next(){if(!g)return;if(!g.done){if(g.pin)answer();return}if(++g.r<g.q.length)round();else finish()}
 function finish(){
  const n=g.q.length,max=n*5000,pc=g.sum/max,key=[g.cfg.n,g.cfg.t,g.cfg.f,g.cfg.h,[...g.cfg.maps].sort(),...(g.cfg.c==100&&g.cfg.d==700&&!g.cfg.b&&!g.cfg.m?[]:[g.cfg.c,g.cfg.b,g.cfg.m,g.cfg.d])].join('|'),best=load('best',{}),old=best[key]||0;
- if(g.sum>old){best[key]=g.sum;save('best',best)}
+ const solo=!g.daily&&g.rival==null;if(solo&&g.sum>old){best[key]=g.sum;save('best',best)}
+ if(g.daily&&load('daily',null)?.d!=g.daily)save('daily',{d:g.daily,s:g.sum});
+ if(g.rival!=null&&location.hash)history.replaceState(null,'',location.pathname+location.search);
+ $('again').hidden=!solo;$('call').hidden=!!g.daily||n>20;$('call').textContent=tr('call');
  $('et').textContent=tr('rank')[pc>.9?0:pc>.7?1:pc>.45?2:3];
  $('es').textContent=fmt(g.sum);
- $('ep').textContent=tr('of')(fmt(max),Math.round(pc*100))+(!old?tr('newb'):g.sum>old?tr('rec')(fmt(old)):tr('best')(fmt(old)))+tr('lvl')(lvl());
+ $('ep').textContent=tr('of')(fmt(max),Math.round(pc*100))+(g.daily?tr('dailyEnd'):g.rival!=null?(g.sum>g.rival?tr('duelWin')(fmt(g.rival)):g.sum<g.rival?tr('duelLose')(fmt(g.rival)):tr('duelTie')):!old?tr('newb'):g.sum>old?tr('rec')(fmt(old)):tr('best')(fmt(old)))+tr('lvl')(lvl());
   $('list').innerHTML=g.log.map((l,i)=>{const s=SPOTS[g.q[i]];return`<div><canvas width="384" height="216"></canvas><p><b>${fmt(l.p)}</b>${name(M[s[0]])}${where(s)?', '+where(s):''}</p></div>`}).join('');
  $('copy').textContent=tr('copy');show('end');
  const cs=[...$('list').querySelectorAll('canvas')],q=g.q;
  (async()=>{for(const i of q.map((_,i)=>i).sort((a,b)=>q[a]-q[b]))await paint(cs[i],SPOTS[q[i]]).catch(()=>{})})();
 }
 $('act').onclick=next;$('quit').onclick=menu;$('tomenu').onclick=menu;$('again').onclick=start;
-$('copy').onclick=async()=>{const t=tr('share')(lvl(),fmt(g.sum),fmt(g.q.length*5000))+'\n'+g.log.map(l=>l.p>4500?'🟩':l.p>2500?'🟨':l.p>800?'🟧':'🟥').join('');try{await navigator.clipboard.writeText(t);$('copy').textContent=tr('copied')}catch{$('copy').textContent=tr('nocopy')}};
+$('call').onclick=async()=>{try{await navigator.clipboard.writeText(duelLink());$('call').textContent=tr('called')}catch{$('call').textContent=tr('nocopy')}};
+addEventListener('hashchange',()=>{if(!$('menu').hidden||!$('end').hidden)menu()});
+$('copy').onclick=async()=>{const t=(g.daily?tr('dailyShare')(g.daily,fmt(g.sum)):tr('share')(lvl(),fmt(g.sum),fmt(g.q.length*5000)))+'\n'+g.log.map(l=>l.p>4500?'🟩':l.p>2500?'🟨':l.p>800?'🟧':'🟥').join('')+'\n'+URL_;try{await navigator.clipboard.writeText(t);$('copy').textContent=tr('copied')}catch{$('copy').textContent=tr('nocopy')}};
 $('floors').onclick=e=>{const b=e.target.closest('button');if(b){g.floor=+b.dataset.f;draw()}};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){g.map=b.dataset.m;g.pin=null;g.floor=0;draw(true)}};
 $('back').onclick=()=>{g.map=null;g.pin=null;draw(true)};
