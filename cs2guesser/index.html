@@ -266,11 +266,11 @@ function draw(reset){
  $('act').textContent=g.done?(g.r+1<g.q.length?tr('next'):tr('sum')):g.pin?tr('answer'):g.map?tr('pin'):tr('first');
  clock();place();
 }
-// радар: сначала маленький, первый «+» ставит обычный размер, дальше шаги по 10%
-const MIN=242,DEF=330,MAX=570,cap=()=>Math.max(MIN,Math.min(MAX,innerWidth*.48,innerHeight-270));let px=Math.min(MAX,Math.max(MIN,+load('px',MIN)||MIN));
+// радар: сразу START (как два нажатия «+» от маленького), от маленького «+» ставит DEF, дальше шаги по 10%
+const MIN=242,DEF=330,START=363,MAX=570,cap=()=>Math.max(MIN,Math.min(MAX,innerWidth*.48,innerHeight-270));let px=Math.min(MAX,Math.max(MIN,+load('px2',START)||START));
 const cur=()=>Math.min(px,cap());
 function size(){const w=cur();$('side').style.setProperty('--w',w+'px');$('less').disabled=w<=MIN;$('more').disabled=w>=cap()-1}
-function step(up){const w=cur();px=Math.round(up?(w<=MIN?DEF:Math.min(cap(),w*1.1)):Math.max(MIN,w/1.1));save('px',px);size();place()}
+function step(up){const w=cur();px=Math.round(up?(w<=MIN?DEF:Math.min(cap(),w*1.1)):Math.max(MIN,w/1.1));save('px2',px);size();place()}
 function place(){
  const w=$('radar').clientWidth,s=SPOTS[g.q[g.r]];$('pan').style.transform=`translate(${view.x*w}px,${view.y*w}px) scale(${view.s})`;
  const put=(e,p)=>{e.hidden=!p;if(p){e.style.left=(p[0]*view.s+view.x)*100+'%';e.style.top=(p[1]*view.s+view.y)*100+'%'}};
