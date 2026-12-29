@@ -20,50 +20,55 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif}
 main{max-width:1240px;margin:auto;padding:40px 20px 64px}
 h1,h2{font-family:Unbounded,"Golos Text",sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,6.4vw,68px)}h2{font-size:clamp(20px,2.6vw,28px);margin:56px 0 20px}
+h1{font-size:clamp(34px,6.4vw,68px)}h2{font-size:clamp(20px,2.6vw,28px);margin:28px 0 16px}
 .lead{margin:14px 0 0;color:var(--dim);max-width:54ch}
-.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 24px}
-a{color:inherit;text-decoration:none;grid-column:span 2;display:block}
-.top{margin-top:36px}.top a{grid-column:span 3}.top a:first-child{grid-column:1/-1}.top a:first-child img{aspect-ratio:12/5}.top b{font-size:26px}
-.rest{grid-template-columns:repeat(4,minmax(0,1fr))}.rest a{grid-column:span 1}
-#new img{object-fit:cover}
-img{display:block;width:100%;height:auto;aspect-ratio:760/399;border-radius:12px;outline:1px solid light-dark(#0002,#fff2);outline-offset:-1px}
-b{display:block;margin-top:12px;font-size:20px;font-weight:600}span{color:var(--dim)}
-a:hover b{color:var(--hi)}a:focus-visible{outline:3px solid var(--hi);outline-offset:6px;border-radius:12px}
-@media(max-width:820px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.g a{grid-column:span 1}.top b{font-size:22px}}
-@media(max-width:520px){.g{grid-template-columns:minmax(0,1fr)}.g a{grid-column:1/-1}}
+.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 24px}
+a{color:inherit}article{grid-column:span 2;grid-row:span 3;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid}
+.top{margin-top:36px}.top article,.two article{grid-column:span 3}.top article:first-child{grid-column:1/-1}
+header{display:flex;flex-wrap:wrap;align-items:baseline;align-self:end;gap:0 18px;margin-bottom:6px}
+h3{margin:0;font-size:20px;font-weight:600;line-height:1.3}.top h3{font-size:26px}
+nav{display:flex;gap:16px}nav a{padding:6px 0;color:var(--hi);text-underline-offset:4px;text-decoration-thickness:1px}nav a:hover{text-decoration-thickness:2px}
+.im{display:block}img{display:block;width:100%;height:auto;aspect-ratio:760/399;object-fit:cover;border-radius:12px;outline:1px solid light-dark(#0002,#fff2);outline-offset:-1px}
+.top article:first-child img{aspect-ratio:12/5}
+article p{margin:10px 0 36px;color:var(--dim)}
+a:focus-visible{outline:3px solid var(--hi);outline-offset:4px;border-radius:4px}
+@media(max-width:820px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.g article{grid-column:span 1}.top h3{font-size:22px}}
+@media(max-width:520px){.g{grid-template-columns:minmax(0,1fr)}.g article{grid-column:1/-1}}
 </style></head><body><main>
 <h1>Все проекты</h1><p class="lead">Игры, гайды и инструменты для CS2, Dota 2 и не только. Всё бесплатно, почти всё работает прямо в браузере.</p>
 <div class="g top">
-<a href="https://github.com/cola129/celestial-dragon" data-repo="celestial-dragon"><img src="dragon-wide.webp" width="1200" height="500" alt=""><b>Дракон Поднебесной</b><span>3D-полёт над древним Китаем: 100 уровней, боссы и скины.</span></a>
-<a href="https://github.com/cola129/tishe"><img src="tishe.webp" width="760" height="399" alt="" loading="lazy"><b>ТИШЕ</b><span>Хоррор-мод для Minecraft. Тихий почти не видит, но слышит каждый шаг.</span></a>
-<a href="https://cola129.github.io/botcheck/"><img src="botcheck.webp" width="760" height="399" alt="" loading="lazy"><b>Twitch BotCheck</b><span>Онлайн русских каналов и оценка подозрительных зрителей по чату.</span></a>
+<article data-repo="celestial-dragon"><header><h3>Дракон Поднебесной</h3><nav aria-label="Дракон Поднебесной"><a href="https://github.com/cola129/celestial-dragon">GitHub</a></nav></header><a class="im" href="https://github.com/cola129/celestial-dragon" tabindex="-1" aria-hidden="true"><img src="dragon-wide.webp" width="1200" height="500" alt=""></a><p>3D-полёт над древним Китаем: 100 уровней, боссы и скины.</p></article>
+<article><header><h3>ТИШЕ</h3><nav aria-label="ТИШЕ"><a href="https://github.com/cola129/tishe/raw/main/skachat/tishe.jar">Скачать</a><a href="https://github.com/cola129/tishe">GitHub</a></nav></header><a class="im" href="https://github.com/cola129/tishe" tabindex="-1" aria-hidden="true"><img src="tishe.webp" width="760" height="399" alt="" loading="lazy"></a><p>Хоррор-мод для Minecraft. Тихий почти не видит, но слышит каждый шаг.</p></article>
+<article><header><h3>Twitch BotCheck</h3><nav aria-label="Twitch BotCheck"><a href="https://cola129.github.io/botcheck/">Открыть</a><a href="https://github.com/cola129/botcheck">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/botcheck/" tabindex="-1" aria-hidden="true"><img src="botcheck.webp" width="760" height="399" alt="" loading="lazy"></a><p>Онлайн русских каналов и оценка подозрительных зрителей по чату.</p></article>
 </div>
 <section id="new" hidden><h2>Новое</h2><div class="g"></div></section>
 <h2>CS2 и Dota 2</h2>
-<div class="g ">
-<a href="https://cola129.github.io/refleks/cs2guesser/"><img src="guesser.webp" width="760" height="399" alt="" loading="lazy"><b>CS2 Guesser</b><span>Угадай по кадру место на карте. Каждый день общая игра на всех, а ещё можно вызвать друга на дуэль.</span></a>
-<a href="https://cola129.github.io/cs2nadeslineups/"><img src="nades.webp" width="760" height="399" alt="" loading="lazy"><b>CS2 Nades</b><span>Раскидки за T и CT со скрином прицела. Собери избранное или учи по пять бросков.</span></a>
-<a href="https://cola129.github.io/skintop/"><img src="skintop.webp" width="760" height="399" alt="" loading="lazy"><b>SkinTop</b><span>Цены на скины CS2 и Dota 2 с пяти площадок и список того, что подешевело за неделю.</span></a>
-<a href="https://cola129.github.io/dota2guide/"><img src="dota.webp" width="760" height="399" alt="" loading="lazy"><b>DotaGuide</b><span>Герои, сборки, мета по позициям и подбор героя против пиков врага.</span></a>
-<a href="https://cola129.github.io/refleks/ugadai-skin/"><img src="skin.webp" width="760" height="399" alt="" loading="lazy"><b>Угадай скин</b><span>Скин CS2 по кусочку картинки. Новый каждый день.</span></a>
-<a href="https://cola129.github.io/refleks/dota-quiz/"><img src="quiz.webp" width="760" height="399" alt="" loading="lazy"><b>Дота-викторина</b><span>Герои, способности и цены предметов. Каждый день вызов с общими вопросами.</span></a>
+<div class="g">
+<article><header><h3>CS2 Guesser</h3><nav aria-label="CS2 Guesser"><a href="https://cola129.github.io/refleks/cs2guesser/">Играть</a><a href="https://github.com/cola129/refleks/tree/main/cs2guesser">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/refleks/cs2guesser/" tabindex="-1" aria-hidden="true"><img src="guesser.webp" width="760" height="399" alt="" loading="lazy"></a><p>Угадай по кадру место на карте. Каждый день общая игра на всех, а ещё можно вызвать друга на дуэль.</p></article>
+<article><header><h3>CS2 Nades</h3><nav aria-label="CS2 Nades"><a href="https://cola129.github.io/cs2nadeslineups/">Открыть</a><a href="https://github.com/cola129/cs2nadeslineups">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/cs2nadeslineups/" tabindex="-1" aria-hidden="true"><img src="nades.webp" width="760" height="399" alt="" loading="lazy"></a><p>Раскидки за T и CT со скрином прицела. Собери избранное или учи по пять бросков.</p></article>
+<article><header><h3>SkinTop</h3><nav aria-label="SkinTop"><a href="https://cola129.github.io/skintop/">Открыть</a><a href="https://github.com/cola129/skintop">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/skintop/" tabindex="-1" aria-hidden="true"><img src="skintop.webp" width="760" height="399" alt="" loading="lazy"></a><p>Цены на скины CS2 и Dota 2 с пяти площадок и список того, что подешевело за неделю.</p></article>
+<article><header><h3>DotaGuide</h3><nav aria-label="DotaGuide"><a href="https://cola129.github.io/dota2guide/">Открыть</a><a href="https://github.com/cola129/dota2guide">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/dota2guide/" tabindex="-1" aria-hidden="true"><img src="dota.webp" width="760" height="399" alt="" loading="lazy"></a><p>Герои, сборки, мета по позициям и подбор героя против пиков врага.</p></article>
+<article><header><h3>Угадай скин</h3><nav aria-label="Угадай скин"><a href="https://cola129.github.io/refleks/ugadai-skin/">Играть</a><a href="https://github.com/cola129/refleks/tree/main/ugadai-skin">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/refleks/ugadai-skin/" tabindex="-1" aria-hidden="true"><img src="skin.webp" width="760" height="399" alt="" loading="lazy"></a><p>Скин CS2 по кусочку картинки. Новый каждый день.</p></article>
+<article><header><h3>Дота-викторина</h3><nav aria-label="Дота-викторина"><a href="https://cola129.github.io/refleks/dota-quiz/">Играть</a><a href="https://github.com/cola129/refleks/tree/main/dota-quiz">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/refleks/dota-quiz/" tabindex="-1" aria-hidden="true"><img src="quiz.webp" width="760" height="399" alt="" loading="lazy"></a><p>Герои, способности и цены предметов. Каждый день вызов с общими вопросами.</p></article>
+</div>
+<h2>Животные</h2>
+<div class="g two">
+<article><header><h3>Звери мира</h3><nav aria-label="Звери мира"><a href="https://cola129.github.io/geozoo/docs/">Открыть</a><a href="https://github.com/cola129/geozoo">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/geozoo/docs/" tabindex="-1" aria-hidden="true"><img src="geozoo.webp" width="760" height="399" alt="" loading="lazy"></a><p>3D-глобус: нажми на страну и увидишь её зверей.</p></article>
+<article><header><h3>Породы кошек и собак</h3><nav aria-label="Породы кошек и собак"><a href="https://cola129.github.io/geozoo/docs/breeds/">Открыть</a><a href="https://github.com/cola129/geozoo/tree/main/docs/breeds">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/geozoo/docs/breeds/" tabindex="-1" aria-hidden="true"><img src="breeds.webp" width="760" height="399" alt="" loading="lazy"></a><p>Фото, факты и где породу чаще заводят.</p></article>
 </div>
 <h2>Остальное</h2>
-<div class="g rest">
-<a href="https://cola129.github.io/refleks/kot-na-kryshah/"><img src="kryshi.webp" width="760" height="399" alt="" loading="lazy"><b>Кот на крышах</b><span>Беги по заснеженным крышам и собирай рыбу.</span></a>
-<a href="https://cola129.github.io/refleks/cat-life/"><img src="cat.webp" width="760" height="399" alt="" loading="lazy"><b>Жизнь кота</b><span>От котёнка до пенсионера, 18 концовок.</span></a>
-<a href="https://cola129.github.io/refleks/"><img src="refleks.webp" width="760" height="399" alt="" loading="lazy"><b>Рефлекс</b><span>Реакция, аим, память, клик и цвет в одной карточке игрока.</span></a>
-<a href="https://cola129.github.io/pesochnica/"><img src="pes.webp" width="760" height="399" alt="" loading="lazy"><b>Живая песочница</b><span>Песок, вода, лава, кислота и семена.</span></a>
-<a href="https://cola129.github.io/refleks/bitnica/"><img src="bitnica.webp" width="760" height="399" alt="" loading="lazy"><b>Битница</b><span>Собери бит из ударных, баса и мелодии и сохрани в WAV.</span></a>
-<a href="https://cola129.github.io/geozoo/docs/"><img src="geozoo.webp" width="760" height="399" alt="" loading="lazy"><b>Звери мира</b><span>3D-глобус: нажми на страну и увидишь её зверей.</span></a>
-<a href="https://cola129.github.io/geozoo/docs/breeds/"><img src="breeds.webp" width="760" height="399" alt="" loading="lazy"><b>Породы кошек и собак</b><span>Фото, факты и где породу чаще заводят.</span></a>
-<a href="https://cola129.github.io/okno/"><img src="okno.webp" width="760" height="399" alt="" loading="lazy"><b>Окно в ночь</b><span>Дождь, камин и мурчание для сна и учёбы.</span></a>
+<div class="g">
+<article><header><h3>Кот на крышах</h3><nav aria-label="Кот на крышах"><a href="https://cola129.github.io/refleks/kot-na-kryshah/">Играть</a><a href="https://github.com/cola129/refleks/tree/main/kot-na-kryshah">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/refleks/kot-na-kryshah/" tabindex="-1" aria-hidden="true"><img src="kryshi.webp" width="760" height="399" alt="" loading="lazy"></a><p>Беги по заснеженным крышам и собирай рыбу.</p></article>
+<article><header><h3>Жизнь кота</h3><nav aria-label="Жизнь кота"><a href="https://cola129.github.io/refleks/cat-life/">Играть</a><a href="https://github.com/cola129/refleks/tree/main/cat-life">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/refleks/cat-life/" tabindex="-1" aria-hidden="true"><img src="cat.webp" width="760" height="399" alt="" loading="lazy"></a><p>От котёнка до пенсионера, 18 концовок.</p></article>
+<article><header><h3>Рефлекс</h3><nav aria-label="Рефлекс"><a href="https://cola129.github.io/refleks/">Играть</a><a href="https://github.com/cola129/refleks">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/refleks/" tabindex="-1" aria-hidden="true"><img src="refleks.webp" width="760" height="399" alt="" loading="lazy"></a><p>Реакция, аим, память, клик и цвет в одной карточке игрока.</p></article>
+<article><header><h3>Живая песочница</h3><nav aria-label="Живая песочница"><a href="https://cola129.github.io/pesochnica/">Играть</a><a href="https://github.com/cola129/pesochnica">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/pesochnica/" tabindex="-1" aria-hidden="true"><img src="pes.webp" width="760" height="399" alt="" loading="lazy"></a><p>Песок, вода, лава, кислота и семена.</p></article>
+<article><header><h3>Битница</h3><nav aria-label="Битница"><a href="https://cola129.github.io/refleks/bitnica/">Играть</a><a href="https://github.com/cola129/refleks/tree/main/bitnica">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/refleks/bitnica/" tabindex="-1" aria-hidden="true"><img src="bitnica.webp" width="760" height="399" alt="" loading="lazy"></a><p>Собери бит из ударных, баса и мелодии и сохрани в WAV.</p></article>
+<article><header><h3>Окно в ночь</h3><nav aria-label="Окно в ночь"><a href="https://cola129.github.io/okno/">Открыть</a><a href="https://github.com/cola129/okno">GitHub</a></nav></header><a class="im" href="https://cola129.github.io/okno/" tabindex="-1" aria-hidden="true"><img src="okno.webp" width="760" height="399" alt="" loading="lazy"></a><p>Дождь, камин и мурчание для сна и учёбы.</p></article>
 </div>
 </main>
 <script>
 // Новые публичные репозитории и папки с играми попадают в «Новое» сами.
-// Чтобы оформить проект постоянной карточкой, добавь <a> выше: из «Нового» он исчезнет. Скрыть проект: SKIP.
+// Чтобы оформить проект постоянной карточкой, добавь <article> выше: из «Нового» он исчезнет. Скрыть проект: SKIP.
 (async()=>{
 const U='cola129',SITE='https://cola129.github.io/',SKIP=['refleks','refleks/projects','refleks/ugadai-mesto'];
 const api=async p=>{const k='gh:'+p;try{const c=JSON.parse(localStorage[k]);if(Date.now()-c.t<6e5)return c.v}catch{}
@@ -73,15 +78,16 @@ const api=async p=>{const k='gh:'+p;try{const c=JSON.parse(localStorage[k]);if(D
 const page=async u=>{for(const x of[u,u+'docs/'])try{const r=await fetch(x);if(!r.ok)continue;const d=new DOMParser().parseFromString(await r.text(),'text/html'),m=n=>d.querySelector(`meta[property="${n}"],meta[name="${n}"]`)?.content;
  return{u:x,t:m('og:title')||d.title,d:m('og:description')||m('description'),i:m('og:image')&&new URL(m('og:image'),x).href}}catch{}};
 const known=new Set(SKIP);
-for(const a of document.querySelectorAll('.g a')){const p=a.href.replace(SITE,'').replace('https://github.com/'+U+'/','').split('/');known.add(p[0]=='refleks'&&p[1]?p[0]+'/'+p[1]:p[0])}
+for(const a of document.querySelectorAll('.g .im')){const p=a.href.replace(SITE,'').replace('https://github.com/'+U+'/','').split('/');known.add(p[0]=='refleks'&&p[1]?p[0]+'/'+p[1]:p[0])}
 const [repos,dirs]=(await Promise.allSettled([api('users/'+U+'/repos?per_page=100&sort=created'),api('repos/'+U+'/refleks/git/trees/main?recursive=1')])).map(x=>x.value||[]);
-for(const a of document.querySelectorAll('a[data-repo]'))if(repos.some(r=>r.name==a.dataset.repo&&r.has_pages)){const p=await page(SITE+a.dataset.repo+'/');if(p)a.href=p.u}
+const link=(n,u)=>{const a=document.createElement('a');a.href=u;a.textContent=n;return a};
+for(const a of document.querySelectorAll('[data-repo]'))if(repos.some(r=>r.name==a.dataset.repo&&r.has_pages)){const p=await page(SITE+a.dataset.repo+'/');if(p){a.querySelector('.im').href=p.u;a.querySelector('nav').prepend(link('Играть',p.u))}}
 const add=[];
-for(const r of repos)if(!r.fork&&!r.archived&&!known.has(r.name)){const p=r.has_pages&&await page(SITE+r.name+'/');add.push({u:p?p.u:r.html_url,t:p&&p.t||r.name,d:p&&p.d||r.description||'',i:p&&p.i||`https://opengraph.githubassets.com/1/${U}/${r.name}`})}
-for(const f of dirs){const n='refleks/'+f.split('/')[0];if(known.has(n))continue;const p=await page(SITE+n+'/');if(p)add.push({...p,t:p.t||n})}
+for(const r of repos)if(!r.fork&&!r.archived&&!known.has(r.name)){const p=r.has_pages&&await page(SITE+r.name+'/');add.push({g:r.html_url,u:p?p.u:r.html_url,t:p&&p.t||r.name,d:p&&p.d||r.description||'',i:p&&p.i||`https://opengraph.githubassets.com/1/${U}/${r.name}`})}
+for(const f of dirs){const n='refleks/'+f.split('/')[0];if(known.has(n))continue;const p=await page(SITE+n+'/');if(p)add.push({...p,t:p.t||n,g:`https://github.com/${U}/refleks/tree/main/${n.split('/')[1]}`})}
 if(!add.length)return;
 const box=document.querySelector('#new .g');
-for(const p of add){const a=document.createElement('a'),i=new Image(760,399),b=document.createElement('b'),s=document.createElement('span');a.href=p.u;i.alt='';i.src=p.i||'og.jpg';i.onerror=()=>{i.onerror=null;i.src='og.jpg'};b.textContent=p.t;s.textContent=p.d||'';a.append(i,b,s);box.append(a)}
+for(const p of add){const e=(n,...k)=>{const x=document.createElement(n);x.append(...k);return x},i=new Image(760,399),m=link('',p.u),n=e('nav');i.alt='';i.onerror=()=>{i.onerror=null;i.src='og.jpg'};i.src=p.i||'og.jpg';m.className='im';m.tabIndex=-1;m.ariaHidden='true';m.append(i);if(p.u!=p.g)n.append(link('Открыть',p.u));n.append(link('GitHub',p.g));box.append(e('article',e('header',e('h3',p.t),n),m,e('p',p.d||'')))}
 document.getElementById('new').hidden=false;
 })();
 </script></body></html>
