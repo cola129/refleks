@@ -24,14 +24,16 @@ h1{font-size:clamp(34px,6.4vw,68px)}h2{font-size:clamp(20px,2.6vw,28px);margin:5
 .lead{margin:14px 0 0;color:var(--dim);max-width:54ch}
 .g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 24px}
 a{color:inherit;text-decoration:none;grid-column:span 2;display:block}
-.five a:nth-child(-n+2){grid-column:span 3}
+.five a:nth-child(-n+2),.four a{grid-column:span 3}
+#new img{object-fit:cover}
 img{display:block;width:100%;height:auto;aspect-ratio:760/399;border-radius:12px;outline:1px solid light-dark(#0002,#fff2);outline-offset:-1px}
 b{display:block;margin-top:12px;font-size:20px;font-weight:600}span{color:var(--dim)}
 a:hover b{color:var(--hi)}a:focus-visible{outline:3px solid var(--hi);outline-offset:6px;border-radius:12px}
 @media(max-width:820px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.g a,.five a:nth-child(-n+2){grid-column:span 1}.five a:first-child{grid-column:1/-1}}
 @media(max-width:520px){.g{grid-template-columns:minmax(0,1fr)}.g a,.five a:nth-child(-n+2){grid-column:1/-1}}
 </style></head><body><main>
-<h1>Все проекты</h1><p class="lead">Игры, гайды и инструменты для CS2, Dota 2 и не только. Всё бесплатно и работает прямо в браузере.</p>
+<h1>Все проекты</h1><p class="lead">Игры, гайды и инструменты для CS2, Dota 2 и не только. Всё бесплатно, почти всё работает прямо в браузере.</p>
+<section id="new" hidden><h2>Новое</h2><div class="g"></div></section>
 <h2>Для игроков в CS2 и Dota 2</h2>
 <div class="g five">
 <a href="https://cola129.github.io/refleks/cs2guesser/"><img src="guesser.webp" width="760" height="399" alt="" loading="lazy"><b>CS2 Guesser</b><span>Угадай по кадру место на карте. Каждый день общая игра на всех, а ещё можно вызвать друга на дуэль.</span></a>
@@ -42,6 +44,9 @@ a:hover b{color:var(--hi)}a:focus-visible{outline:3px solid var(--hi);outline-of
 </div>
 <h2>Поиграть</h2>
 <div class="g five">
+<a href="https://github.com/cola129/celestial-dragon" data-repo="celestial-dragon"><img src="dragon.webp" width="760" height="399" alt="" loading="lazy"><b>Дракон Поднебесной</b><span>3D-полёт над древним Китаем: 100 уровней, боссы и скины.</span></a>
+<a href="https://github.com/cola129/tishe"><img src="tishe.webp" width="760" height="399" alt="" loading="lazy"><b>ТИШЕ</b><span>Хоррор-мод для Minecraft. Тихий почти не видит, но слышит каждый шаг.</span></a>
+<a href="https://cola129.github.io/refleks/kot-na-kryshah/"><img src="kryshi.webp" width="760" height="399" alt="" loading="lazy"><b>Кот на крышах</b><span>Беги по заснеженным крышам и собирай рыбу.</span></a>
 <a href="https://cola129.github.io/refleks/ugadai-skin/"><img src="skin.webp" width="760" height="399" alt="" loading="lazy"><b>Угадай скин</b><span>Скин CS2 по кусочку картинки. Новый каждый день.</span></a>
 <a href="https://cola129.github.io/refleks/dota-quiz/"><img src="quiz.webp" width="760" height="399" alt="" loading="lazy"><b>Дота-викторина</b><span>Герои, способности и цены предметов. Каждый день вызов с общими вопросами.</span></a>
 <a href="https://cola129.github.io/refleks/"><img src="refleks.webp" width="760" height="399" alt="" loading="lazy"><b>Рефлекс</b><span>Реакция, аим, память, клик и цвет в одной карточке игрока.</span></a>
@@ -49,9 +54,34 @@ a:hover b{color:var(--hi)}a:focus-visible{outline:3px solid var(--hi);outline-of
 <a href="https://cola129.github.io/pesochnica/"><img src="pes.webp" width="760" height="399" alt="" loading="lazy"><b>Живая песочница</b><span>Песок, вода, лава, кислота и семена.</span></a>
 </div>
 <h2>Посмотреть и послушать</h2>
-<div class="g">
+<div class="g four">
+<a href="https://cola129.github.io/refleks/bitnica/"><img src="bitnica.webp" width="760" height="399" alt="" loading="lazy"><b>Битница</b><span>Собери бит из ударных, баса и мелодии и сохрани в WAV.</span></a>
 <a href="https://cola129.github.io/geozoo/docs/"><img src="geozoo.webp" width="760" height="399" alt="" loading="lazy"><b>Звери мира</b><span>3D-глобус: нажми на страну и увидишь её зверей.</span></a>
 <a href="https://cola129.github.io/geozoo/docs/breeds/"><img src="breeds.webp" width="760" height="399" alt="" loading="lazy"><b>Породы кошек и собак</b><span>Фото, факты и где породу чаще заводят.</span></a>
 <a href="https://cola129.github.io/okno/"><img src="okno.webp" width="760" height="399" alt="" loading="lazy"><b>Окно в ночь</b><span>Дождь, камин и мурчание для сна и учёбы.</span></a>
 </div>
-</main></body></html>
+</main>
+<script>
+// Новые публичные репозитории и папки с играми попадают в «Новое» сами.
+// Чтобы оформить проект постоянной карточкой, добавь <a> выше: из «Нового» он исчезнет. Скрыть проект: SKIP.
+(async()=>{
+const U='cola129',SITE='https://cola129.github.io/',SKIP=['refleks','refleks/projects','refleks/ugadai-mesto'];
+const api=async p=>{const k='gh:'+p;try{const c=JSON.parse(localStorage[k]);if(Date.now()-c.t<6e5)return c.v}catch{}
+ const r=await fetch('https://api.github.com/'+p);if(!r.ok)throw r.status;let v=await r.json();
+ v=v.tree?v.tree.map(x=>x.path).filter(x=>/^[^/]+\/index\.html$/.test(x)):v.map(({name,fork,archived,has_pages,description,html_url,created_at})=>({name,fork,archived,has_pages,description,html_url,created_at}));
+ try{localStorage[k]=JSON.stringify({t:Date.now(),v})}catch{}return v};
+const page=async u=>{for(const x of[u,u+'docs/'])try{const r=await fetch(x);if(!r.ok)continue;const d=new DOMParser().parseFromString(await r.text(),'text/html'),m=n=>d.querySelector(`meta[property="${n}"],meta[name="${n}"]`)?.content;
+ return{u:x,t:m('og:title')||d.title,d:m('og:description')||m('description'),i:m('og:image')&&new URL(m('og:image'),x).href}}catch{}};
+const known=new Set(SKIP);
+for(const a of document.querySelectorAll('.g a')){const p=a.href.replace(SITE,'').replace('https://github.com/'+U+'/','').split('/');known.add(p[0]=='refleks'&&p[1]?p[0]+'/'+p[1]:p[0])}
+const [repos,dirs]=(await Promise.allSettled([api('users/'+U+'/repos?per_page=100&sort=created'),api('repos/'+U+'/refleks/git/trees/main?recursive=1')])).map(x=>x.value||[]);
+for(const a of document.querySelectorAll('a[data-repo]'))if(repos.some(r=>r.name==a.dataset.repo&&r.has_pages)){const p=await page(SITE+a.dataset.repo+'/');if(p)a.href=p.u}
+const add=[];
+for(const r of repos)if(!r.fork&&!r.archived&&!known.has(r.name)){const p=r.has_pages&&await page(SITE+r.name+'/');add.push({u:p?p.u:r.html_url,t:p&&p.t||r.name,d:p&&p.d||r.description||'',i:p&&p.i||`https://opengraph.githubassets.com/1/${U}/${r.name}`})}
+for(const f of dirs){const n='refleks/'+f.split('/')[0];if(known.has(n))continue;const p=await page(SITE+n+'/');if(p)add.push({...p,t:p.t||n})}
+if(!add.length)return;
+const box=document.querySelector('#new .g');
+for(const p of add){const a=document.createElement('a'),i=new Image(760,399),b=document.createElement('b'),s=document.createElement('span');a.href=p.u;i.alt='';i.src=p.i||'og.jpg';i.onerror=()=>{i.onerror=null;i.src='og.jpg'};b.textContent=p.t;s.textContent=p.d||'';a.append(i,b,s);box.append(a)}
+document.getElementById('new').hidden=false;
+})();
+</script></body></html>

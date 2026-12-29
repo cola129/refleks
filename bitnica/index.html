@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Битница</title>
+<!--og-->
+<meta name="description" content="Собери свой бит из ударных, баса и мелодии и сохрани его в WAV.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cola129.github.io/refleks/bitnica/">
+<meta property="og:title" content="Битница">
+<meta property="og:description" content="Собери свой бит из ударных, баса и мелодии и сохрани его в WAV.">
+<meta property="og:image" content="https://cola129.github.io/refleks/bitnica/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🥁%3C/text%3E%3C/svg%3E">
+<!--/og-->
+<meta name="claude:search" content="Драм-машина в браузере: ударные, бас и мелодия на сетке из 16 шагов. Включаешь клетки и сразу слышишь бит, меняешь темп, свинг и тональность, берёшь готовые стили, делишься ссылкой и сохраняешь WAV. Чёрный прибор на розовом фоне. Step sequencer, beat maker, drum machine.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff8cc3,#430c2b);--ink:light-dark(#1b0612,#ffd9ec);--box:#17131a;--key:#3a3340;--lit:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:18px 16px 40px}
+button{font:600 16px Rubik,system-ui,sans-serif;border:0;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;background:var(--key);color:#fff}
+button[aria-pressed=true]{background:#fff;color:#1b0612}
+:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:4px 24px;margin-bottom:14px}
+h1{font:400 clamp(32px,6vw,52px)/1.05 "Rubik Mono One",Rubik,sans-serif;margin:0}header p{margin:0}
+.box{background:var(--box);color:#fff;border-radius:22px;padding:clamp(12px,2vw,24px);box-shadow:0 10px 0 #0004}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#play{background:#ffd400;color:#1b0612;font-size:18px;min-width:120px;min-height:52px}
+.row label{display:flex;align-items:center;gap:9px;min-height:44px}
+input[type=range]{accent-color:#ffd400;width:112px;height:44px;margin:0}
+output{min-width:2.4em;font-weight:600}
+select{font:600 16px Rubik,sans-serif;background:var(--key);color:#fff;border:0;border-radius:8px;height:44px;padding:0 10px}
+#scope{width:100%;height:64px;display:block;margin:12px 0}
+</style>
+<header><h1>Битница</h1><p>Включай клетки и слушай, что получится</p></header>
+<div class="box">
+<div class="row"><button id="play">Играть</button>
+<label for="bpm">Темп <input id="bpm" type="range" min="60" max="180"><output id="o-bpm"></output></label>
+<label for="sw">Свинг <input id="sw" type="range" min="0" max="60"><output id="o-sw"></output></label>
+<label for="key">Тон <select id="key"></select></label></div>
+<canvas id="scope" aria-hidden="true"></canvas>
+<style>
+.half{display:none;gap:8px;margin-bottom:12px}.half button{flex:1}
+.sec{display:grid;gap:5px;margin-bottom:16px}
+.tr{display:grid;grid-template-columns:104px repeat(16,minmax(0,1fr));gap:5px}
+.tr>button.n{min-height:0;padding:0 8px;text-align:left;background:none;font-size:15px}
+.tr>button.n[aria-pressed=true]{color:#fff;opacity:.4;text-decoration:line-through}
+.tr>span{align-self:center;padding-left:8px;font-size:15px;font-weight:600}
+.s{min-height:0;height:38px;padding:0;border-radius:6px;background:var(--key)}
+.m .s{height:26px}
+.s:nth-child(8n+2),.s:nth-child(8n+3),.s:nth-child(8n+4),.s:nth-child(8n+5){background:#4d4456}
+.s[aria-pressed=true]{background:var(--k)}
+.s.now{box-shadow:inset 0 0 0 3px #fff}
+@media(max-width:720px){.half{display:flex}.tr{grid-template-columns:78px repeat(8,minmax(0,1fr))}.tr>.n,.tr>span{padding-left:0!important;font-size:14px!important}.h0 .b{display:none}.h1 .a{display:none}.s{height:40px}.m .s{height:34px}}
+</style>
+<div class="half" role="group" aria-label="Часть такта"><button id="h0">Шаги 1–8</button><button id="h1">Шаги 9–16</button></div>
+<div id="grid" class="h0"></div>
+<div class="row" id="pats"><button id="pA">Такт A</button><button id="pB">Такт B</button><button id="chain">Играть A и B по кругу</button><button id="copy">Скопировать A в B</button></div>
+</div>
+<style>
+h2{font:400 22px/1.1 "Rubik Mono One",Rubik,sans-serif;margin:32px 0 12px}
+.out button{background:var(--ink);color:var(--bg)}
+#msg{min-height:1.5em;margin:12px 0 0}
+</style>
+<h2>Начни со стиля</h2><div class="row out" id="styles"></div>
+<h2>Твой бит</h2><div class="row out"><button id="rand">Случайный бит</button><button id="undo">Отменить</button><button id="clear">Очистить такт</button><button id="link">Скопировать ссылку</button><button id="wav">Сохранить WAV</button></div>
+<p id="msg" role="status">Пробел запускает и останавливает. Нажми на название инструмента, чтобы его заглушить.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.random;
+// 0-4 ударные, 5-9 бас, 10-16 мелодия (сверху высокие ноты)
+const DR=[['Бочка','#ff3b30'],['Снейр','#ffd400'],['Хлопок','#ff7ac0'],['Хэт','#5fe3ff'],['Открытый','#4f8bff']],ROWS=17;
+const BASS=[12,10,7,3,0],MEL=[24,22,19,17,15,12,10],KEYS=['Ля','Си','До','Ре','Ми','Фа','Соль'],KO=[0,2,3,5,7,8,10];
+const empty=()=>Array.from({length:ROWS},()=>Array(16).fill(0));
+let S={bpm:100,sw:0,key:0,p:[empty(),empty()],chain:0,mute:[0,0,0,0,0,0,0]},ed=0,undo=[];
+const P=o=>{const p=empty();for(const r in o)[...o[r].padEnd(16,'.')].forEach((c,i)=>p[r][i]=c=='x'?1:0);return p};
+const ST={
+'Хаус':{bpm:122,sw:8,key:0,a:{0:'x...x...x...x...',2:'....x.......x...',3:'x.x.x.x.x.x.x.x.',4:'..x...x...x...x.',9:'..x...x....x....',7:'..............x.',14:'x..x..x.........',12:'x..x..x.........',11:'..........x.x...'},b:{0:'x...x...x...x.x.',2:'....x.......x...',3:'x.x.x.x.x.x.x.x.',4:'..x...x...x...x.',8:'..x...x....x....',6:'..............x.',13:'x..x..x.........',11:'x..x..x.........',15:'..........x.x...'}},
+'Хип-хоп':{bpm:88,sw:30,key:3,a:{0:'x......x..x.....',1:'....x.......x...',3:'x.x.x.xxx.x.x.x.',9:'x......x..x.....',7:'.............x..',15:'x.....x.....x...',12:'...x.....x......'},b:{0:'x..x...x..x.....',1:'....x.......x..x',3:'x.x.x.x.x.x.xxx.',8:'x......x..x.....',9:'.............x..',14:'x.....x.....x...',11:'...x.....x......'}},
+'Трэп':{bpm:140,sw:0,key:2,a:{0:'x.....x...x.....',2:'........x.......',3:'x.x.x.x.x.x.xxxx',9:'x.....x...x.....',10:'x...............',12:'....x.......x...',14:'........x.......'},b:{0:'x..x......x..x..',2:'........x.......',3:'x.xxx.x.x.x.x.x.',7:'x..x......x..x..',11:'x...............',13:'....x.......x...',15:'........x.......'}},
+'Техно':{bpm:134,sw:0,key:4,a:{0:'x...x...x...x...',3:'..x...x...x...x.',4:'..x...x...x...x.',1:'............x..x',9:'.xxx.xxx.xxx.xxx',16:'x..x..x..x..x...',13:'..............x.'},b:{0:'x...x...x...x...',3:'x.x.x.x.x.x.x.x.',4:'..x...x...x...x.',2:'....x.......x...',9:'.xxx.xx..xxx....',8:'.......x....xxx.',15:'x..x..x..x..x...'}},
+'Лоу-фай':{bpm:76,sw:42,key:5,a:{0:'x.....x..x......',1:'....x.......x...',3:'x.x.x.x.x.x.x.x.',9:'x........x......',7:'......x.........',12:'x...........x...',14:'x.....x.........',10:'...x............'},b:{0:'x.....x..x....x.',1:'....x.......x...',3:'x.x.x.x.x.x.x.x.',8:'x........x......',6:'......x.........',13:'x...........x...',15:'x.....x.........',11:'...x......x.....'}}};
+// ---- сетка
+const mel=[['Бас','#a6ff4d',5,10],['Мелодия','#ff9d3c',10,17]];
+const cells=r=>Array.from({length:16},(_,i)=>`<button class="s ${i<8?'a':'b'}" id="c${r}-${i}" data-r="${r}" data-i="${i}" aria-pressed="false" aria-label="${r<5?DR[r][0]:r<10?'Бас '+(10-r):'Мелодия '+(17-r)}, шаг ${i+1}"></button>`).join('');
+$('grid').innerHTML='<div class="sec">'+DR.map((d,r)=>`<div class="tr" style="--k:${d[1]}"><button class="n" data-m="${r}">${d[0]}</button>${cells(r)}</div>`).join('')+'</div>'+mel.map((m,j)=>`<div class="sec m" style="--k:${m[1]}">`+Array.from({length:m[3]-m[2]},(_,q)=>`<div class="tr">${q?'<span></span>':`<button class="n" data-m="${5+j}">${m[0]}</button>`}${cells(m[2]+q)}</div>`).join('')+'</div>').join('');
+$('key').innerHTML=KEYS.map((k,i)=>`<option value="${i}">${k} минор</option>`).join('');
+const el=[];for(let r=0;r<ROWS;r++)el.push(Array.from({length:16},(_,i)=>$(`c${r}-${i}`)));
+function show(){for(let r=0;r<ROWS;r++)for(let i=0;i<16;i++)el[r][i].setAttribute('aria-pressed',!!S.p[ed][r][i]);
+ $('bpm').value=S.bpm;$('o-bpm').textContent=S.bpm;$('sw').value=S.sw;$('o-sw').textContent=S.sw+'%';$('key').value=S.key;
+ $('pA').setAttribute('aria-pressed',ed==0);$('pB').setAttribute('aria-pressed',ed==1);$('chain').setAttribute('aria-pressed',!!S.chain);
+ for(const b of document.querySelectorAll('.n'))b.setAttribute('aria-pressed',!!S.mute[b.dataset.m]);keep()}
+const code=()=>[S.bpm,S.sw,S.key,S.chain].join('-')+'-'+S.p.map(p=>p.map(r=>parseInt(r.join(''),2).toString(16).padStart(4,'0')).join('')).join('-');
+function read(t){const m=/^(\d{2,3})-(\d{1,2})-([0-6])-([01])-([0-9a-f]{68})-([0-9a-f]{68})$/.exec(t||'');if(!m)return false;
+ S.bpm=Math.max(60,Math.min(180,+m[1]));S.sw=Math.min(60,+m[2]);S.key=+m[3];S.chain=+m[4];S.p=[m[5],m[6]].map(h=>h.match(/.{4}/g).map(x=>[...parseInt(x,16).toString(2).padStart(16,'0')].map(Number)));return true}
+const keep=()=>{try{localStorage.bitnica=code()}catch{}},say=t=>$('msg').textContent=t;
+const mark=()=>{undo.push(code());if(undo.length>40)undo.shift()};
+// мышью можно вести, пальцем нажимать
+let pen=null;const put=(b,v)=>{const r=+b.dataset.r,i=+b.dataset.i;if(S.p[ed][r][i]==v)return;S.p[ed][r][i]=v;b.setAttribute('aria-pressed',!!v);if(v&&!on){wake();hit(A.x,A.bus,r,A.x.currentTime+.01)}keep()};
+const G=$('grid');G.addEventListener('pointerdown',e=>{const b=e.target.closest('.s');if(!b||e.pointerType!='mouse'||e.button)return;mark();pen=S.p[ed][b.dataset.r][b.dataset.i]?0:1;put(b,pen)});
+G.addEventListener('pointerover',e=>{const b=e.target.closest('.s');if(b&&pen!=null&&e.buttons&1)put(b,pen)});addEventListener('pointerup',()=>setTimeout(()=>pen=null));
+G.addEventListener('click',e=>{const n=e.target.closest('.n');if(n){S.mute[n.dataset.m]^=1;show();return}const b=e.target.closest('.s');if(b&&pen==null){mark();put(b,S.p[ed][b.dataset.r][b.dataset.i]?0:1)}});
+// ---- голоса
+let nz={};const noise=x=>{const k=x.sampleRate;if(!nz[k]){const b=x.createBuffer(1,k,k),d=b.getChannelData(0);for(let i=0;i<k;i++)d[i]=R()*2-1;nz[k]=b}return nz[k]};
+function bus(x,to){const m=x.createGain(),k=x.createDynamicsCompressor(),d=x.createDelay(1),f=x.createGain(),w=x.createGain();m.gain.value=.8;k.threshold.value=-14;k.ratio.value=5;d.delayTime.value=Math.min(.9,60/S.bpm*.75);f.gain.value=.35;w.gain.value=.3;m.connect(k);k.connect(to);d.connect(f).connect(d);d.connect(w).connect(m);return{m,d}}
+const env=(x,t,v,d,a=.002)=>{const g=x.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);return g};
+function ns(x,to,t,ty,fr,v,d,q=.8){const s=x.createBufferSource(),f=x.createBiquadFilter(),g=env(x,t,v,d);s.buffer=noise(x);f.type=ty;f.frequency.value=fr;f.Q.value=q;s.connect(f).connect(g).connect(to);s.start(t,R()*.4,d+.02)}
+function osc(x,to,t,ty,f0,f1,sl,v,d){const o=x.createOscillator(),g=env(x,t,v,d);o.type=ty;o.frequency.setValueAtTime(f0,t);if(f1!=f0)o.frequency.exponentialRampToValueAtTime(f1,t+sl);o.connect(g).connect(to);o.start(t);o.stop(t+d+.02)}
+function hit(x,b,r,t){const m=b.m;
+ if(r==0){osc(x,m,t,'sine',165,46,.09,1,.42);ns(x,m,t,'highpass',2000,.15,.015)}
+ else if(r==1){osc(x,m,t,'triangle',230,150,.06,.45,.14);ns(x,m,t,'highpass',1400,.5,.2)}
+ else if(r==2){for(const q of[0,.012,.024])ns(x,m,t+q,'bandpass',1500,.6,.03,1.2);ns(x,m,t+.034,'bandpass',1400,.55,.17,1)}
+ else if(r==3)ns(x,m,t,'highpass',8000,.26,.05);
+ else if(r==4)ns(x,m,t,'highpass',7000,.22,.28);
+ else if(r<10){const n=33+KO[S.key]+BASS[r-5],f=440*2**((n-69)/12),L=x.createBiquadFilter(),d=60/S.bpm*.45;L.type='lowpass';L.Q.value=6;L.frequency.setValueAtTime(900,t);L.frequency.exponentialRampToValueAtTime(160,t+d);L.connect(m);osc(x,L,t,'sawtooth',f,f,0,.34,d);osc(x,m,t,'sine',f,f,0,.4,d)}
+ else{const f=440*2**((45+KO[S.key]+MEL[r-10]-69)/12),L=x.createBiquadFilter();L.type='lowpass';L.frequency.value=2600;L.connect(m);L.connect(b.d);osc(x,L,t,'square',f,f,0,.07,.32);osc(x,L,t,'triangle',f*1.004,f*1.004,0,.2,.5)}}
+const off=r=>S.mute[r<5?r:r<10?5:6];
+const playStep=(x,b,pt,i,t)=>{for(let r=0;r<ROWS;r++)if(S.p[pt][r][i]&&!off(r))hit(x,b,r,t)};
+const len=()=>15/S.bpm,swing=i=>i%2?len()*S.sw/100*.66:0;
+// ---- транспорт
+let A=null,on=false,st=0,pt=0,nt=0,q=[],lit=-1;
+function wake(){if(!A){const x=new(window.AudioContext||webkitAudioContext)(),an=x.createAnalyser();an.fftSize=1024;an.connect(x.destination);A={x,an,bus:bus(x,an)}}A.x.resume()}
+function tick(){if(!on)return;const n=A.x.currentTime;if(nt<n-.2)nt=n+.05;while(nt<n+(document.hidden?1.4:.13)){const p=S.chain?pt:ed;playStep(A.x,A.bus,p,st,nt+swing(st));q.push([nt+swing(st),st,p]);nt+=len();if(++st>15){st=0;pt^=1}}}
+function toggle(){wake();on=!on;$('play').textContent=on?'Стоп':'Играть';if(on){st=0;pt=0;q=[];nt=A.x.currentTime+.08;tick()}else{q=[];head(-1)}}
+setInterval(tick,30);
+function head(i){if(i==lit)return;for(let r=0;r<ROWS;r++){if(lit>=0)el[r][lit].classList.remove('now');if(i>=0)el[r][i].classList.add('now')}lit=i}
+const cv=$('scope'),g=cv.getContext('2d'),dat=new Uint8Array(1024);
+function frame(){const w=cv.clientWidth,h=64;if(cv.width!=w*2){cv.width=w*2;cv.height=h*2}
+ if(on){const n=A.x.currentTime;while(q.length&&q[0][0]<=n){const e=q.shift();if(S.chain&&e[2]!=ed){ed=e[2];show()}head(e[1])}}
+ if(A)A.an.getByteTimeDomainData(dat);else for(let i=0;i<1024;i++)dat[i]=128+Math.sin(i*.05)*22*Math.sin(i*.0031);
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,h);g.strokeStyle='#ffd400';g.lineWidth=3;g.lineJoin='round';g.beginPath();for(let i=0;i<512;i+=2)g.lineTo(i/510*w,h/2+(dat[i]-128)/128*h*.48);g.stroke();requestAnimationFrame(frame)}
+// ---- кнопки
+$('play').onclick=toggle;addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)toggle()}if(e.code=='KeyZ'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('undo').click()}});
+addEventListener('keyup',e=>{if(e.code=='Space'&&e.target.tagName=='BUTTON')e.preventDefault()});
+$('bpm').oninput=e=>{S.bpm=+e.target.value;if(A)A.bus.d.delayTime.setTargetAtTime(Math.min(.9,45/S.bpm),A.x.currentTime,.05);show()};$('sw').oninput=e=>{S.sw=+e.target.value;show()};$('key').onchange=e=>{S.key=+e.target.value;show()};
+const go=n=>{ed=n;if(S.chain){S.chain=0}show()};$('pA').onclick=()=>go(0);$('pB').onclick=()=>go(1);$('chain').onclick=()=>{S.chain^=1;pt=ed;show()};
+$('copy').onclick=()=>{mark();S.p[1]=S.p[0].map(r=>r.slice());ed=1;show();say('Такт A скопирован в B. Теперь меняй B.')};
+const half=n=>{G.className='h'+n;$('h0').setAttribute('aria-pressed',n==0);$('h1').setAttribute('aria-pressed',n==1)};$('h0').onclick=()=>half(0);$('h1').onclick=()=>half(1);half(0);
+const style=k=>{const s=ST[k];S.bpm=s.bpm;S.sw=s.sw;S.key=s.key;S.p=[P(s.a),P(s.b)];S.chain=1;S.mute.fill(0);ed=0;pt=0};
+for(const k in ST){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{mark();style(k);show();if(!on)toggle();say('Стиль «'+k+'». Меняй что угодно.')};$('styles').append(b)}
+$('rand').onclick=()=>{mark();const p=empty(),four=R()<.5;for(let i=0;i<16;i++){p[0][i]=four?+(i%4==0):+(i==0||R()<(i%2?.08:.24));p[3][i]=+(i%2==0||R()<.2);if(i%4==2&&R()<.35)p[4][i]=1;if(p[0][i]&&!four||R()<.2)p[5+[4,4,3,2,1][R()*5|0]][i]=1}
+ const sn=R()<.5?1:2;p[sn][4]=p[sn][12]=1;let n=2+R()*3|0;const mo=[0,3,6,8,10,12,14].filter(()=>R()<.6);for(const i of mo){p[10+n][i]=1;n=Math.max(0,Math.min(6,n+(R()*5|0)-2))}
+ S.p[ed]=p;S.chain=0;show();if(!on)toggle();say('Новый бит. Не нравится? Жми ещё.')};
+$('undo').onclick=()=>{if(undo.length){read(undo.pop());show()}else say('Отменять больше нечего.')};$('clear').onclick=()=>{mark();S.p[ed]=empty();show()};
+$('link').onclick=async()=>{const u=location.href.split('#')[0]+'#'+code();try{await navigator.clipboard.writeText(u);say('Ссылка скопирована. По ней откроется именно этот бит.')}catch{say(u)}};
+$('wav').hidden=self!==top;
+$('wav').onclick=async()=>{say('Записываю…');const sr=44100,L=len(),seq=S.chain?[0,1,0,1]:[ed,ed,ed,ed],T=seq.length*16*L,x=new OfflineAudioContext(1,Math.ceil((T+1.2)*sr),sr),b=bus(x,x.destination);seq.forEach((p,k)=>{for(let i=0;i<16;i++)playStep(x,b,p,i,(k*16+i)*L+swing(i)+.01)});
+ const d=(await x.startRendering()).getChannelData(0),o=new DataView(new ArrayBuffer(44+d.length*2)),w=(p,t)=>[...t].forEach((c,i)=>o.setUint8(p+i,c.charCodeAt(0)));w(0,'RIFF');o.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,sr,true);o.setUint32(28,sr*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,d.length*2,true);let pk=0;for(let i=0;i<d.length;i++){pk=Math.max(pk,Math.abs(d[i]))}const k=pk>.98?.98/pk:1;for(let i=0;i<d.length;i++)o.setInt16(44+i*2,d[i]*k*32767,true);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'audio/wav'}));a.download='bitnica.wav';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say('Готово: bitnica.wav, четыре такта.')};
+let old;try{old=localStorage.bitnica}catch{}
+if(!read(location.hash.slice(1))&&!read(old))style('Хаус');
+addEventListener('hashchange',()=>{if(read(location.hash.slice(1)))show()});
+show();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
